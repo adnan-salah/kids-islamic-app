@@ -1403,3 +1403,6 @@ body[data-theme="eid"] .subject-card { box-shadow: 0 0 0 3px #fbbf24, 0 8px 18px
 .done-screen:has(.prize-pick) .stars { font-size: clamp(2.2rem, 6.5vh, 4rem); }
 .done-screen .prize-btn { width: clamp(3rem, 8vh, 4.2rem); height: clamp(3rem, 8vh, 4.2rem); font-size: clamp(1.8rem, 5vh, 2.4rem); }
 .done-screen .prize-pick { margin: 0; }
+
+/* Who's playing, tablet upright: four children as two rows of two, not three and one left over. */
+@media (orientation: portrait) { .kasem-says.hero + .tile-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr); } }

@@ -116,7 +116,7 @@ export default {
         ? [...freshPick(child, 'globe-hard', pool.filter(id => FACTS[id].level >= 2), ROUNDS.champion - 2), ...freshPick(child, 'globe-easy', pool.filter(id => FACTS[id].level === 1), 2)]
         : freshPick(child, `globe-${band}`, pool, ROUNDS[band]);
       const rounds = shuffle(targets);
-      let round = 0, mistakes = 0, misses = 0;
+      let round = 0, mistakes = 0, misses = 0, waiting = false; // waiting: right answer given, next one not asked yet
       const prompt = el('p', {});
       const dots = el('div', { class: 'dots' });
       const globe = createGlobe({ size: 620, onTap });
@@ -128,7 +128,7 @@ export default {
       next();
 
       function next() {
-        misses = 0;
+        misses = 0; waiting = false;
         globe.clearMarks(); globe.label(null);
         const c = byId(rounds[round]).c;
         const capitalQ = band === 'champion' && c.capital && !NO_CAPITAL_Q.includes(c.id) && Math.random() < 0.35;
@@ -140,7 +140,7 @@ export default {
 
       function onTap(tapped) {
         const want = rounds[round];
-        if (!tapped) return;
+        if (!tapped || waiting) return; // taps while Noor praises the last answer don't count
         if (tapped.id === want) {
           sfx.right();
           globe.mark(want, 'right'); globe.label(want);
@@ -148,7 +148,7 @@ export default {
           const c = tapped, f = FACTS[c.id];
           const praise = praiseFor(c.name);
           toast(`${praise} ${c.flag}`);
-          round++;
+          round++; waiting = true;
           globe.spinTo(want);
           speakThen([praise, `That is ${theName(c)}.`], 1500).then(() => {
             if (!root.isConnected) return;
@@ -184,7 +184,7 @@ export default {
       const rounds = band === 'champion'
         ? [...freshPick(child, 'places-hard', pool.filter(p => p.level >= 2), n - 2, p => p.id), ...freshPick(child, 'places-easy', pool.filter(p => p.level === 1), 2, p => p.id)]
         : freshPick(child, `places-${band}`, pool, n, p => p.id);
-      let round = 0, mistakes = 0, misses = 0;
+      let round = 0, mistakes = 0, misses = 0, waiting = false; // waiting: right answer given, next one not asked yet
       const prompt = el('p', {});
       const dots = el('div', { class: 'dots' });
       const globe = createGlobe({ size: 620, onTap });
@@ -202,7 +202,7 @@ export default {
       }
 
       function next() {
-        misses = 0;
+        misses = 0; waiting = false;
         globe.clearMarks(); globe.label(null); globe.spot(null);
         const p = rounds[round];
         const line = `Find ${p.name}! ${p.boxes ? 'Tap the water.' : 'Tap any country in it.'}`;
@@ -215,7 +215,7 @@ export default {
 
       function onTap(tapped, ll) {
         const p = rounds[round];
-        if (!ll) return;
+        if (!ll || waiting) return; // taps while Noor praises the last answer don't count
         const water = tapped ? null : waterAt(ll);
         const ok = p.boxes
           ? !!water && (water.id === p.id || OCEAN_OF[water.id] === p.id)
@@ -227,7 +227,7 @@ export default {
           confetti({ count: 60 });
           const praise = praiseFor(p.name);
           toast(`${praise} ${p.emoji}`);
-          round++;
+          round++; waiting = true;
           speakThen([praise, `That is ${p.name}.`], 1500).then(() => {
             if (!root.isConnected) return;
             if (round < rounds.length) next();
