@@ -6,9 +6,9 @@
                 adding up coins and working out change.
      champion - (Year 5) 5-minute times, 24-hour time, how long
                 between two times, and change from $20 and $50.
-   Questions are made fresh each game, so they use the tablet voice.
+   Questions come from a fixed bank, so each has a recorded voice clip.
    ========================================================= */
-import { el, shuffle, pick } from '../core.js';
+import { el, shuffle, pick, bank } from '../core.js';
 import { runQuiz, starsFrom } from '../quiz.js';
 
 const rand = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
@@ -149,6 +149,10 @@ function moneyQuestion(band) {
   };
 }
 
+/* Fixed banks so every question has a recorded voice clip. */
+const TIME = { explorer: bank(() => timeQuestion('explorer'), 40, 301), champion: bank(() => timeQuestion('champion'), 40, 302) };
+const MONEY = { explorer: bank(() => moneyQuestion('explorer'), 40, 303), champion: bank(() => moneyQuestion('champion'), 40, 304) };
+
 export default {
   id: 'clock',
   title: 'Time & Money',
@@ -159,8 +163,8 @@ export default {
     const { root } = ctx;
     const band = ctx.harder ? 'champion' : ctx.band; // harder maths gets the Champions' questions
     const questions = shuffle([
-      ...Array.from({ length: 5 }, () => timeQuestion(band)),
-      ...Array.from({ length: 5 }, () => moneyQuestion(band)),
+      ...Array.from({ length: 5 }, TIME[band]),
+      ...Array.from({ length: 5 }, MONEY[band]),
     ]);
     runQuiz(root, questions, mistakes =>
       ctx.finish(starsFrom(mistakes, band), 'You can tell the time and count money!'), { shuffleOptions: false });

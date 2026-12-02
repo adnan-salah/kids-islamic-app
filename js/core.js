@@ -299,6 +299,35 @@ export function shuffle(list) {
 /** Random pick from an array. */
 export const pick = list => list[Math.floor(Math.random() * list.length)];
 
+/* Made-up questions come from a fixed bank of n, built from a seed, so every
+   tablet gets the same set and each line can have a recorded voice clip
+   (tools/voice-lines.js reads BANKS). Each draw reshuffles the answers. */
+export const BANKS = [];
+export function bank(make, n, seed) {
+  let items;
+  const all = () => {
+    if (items) return items;
+    const real = Math.random;
+    let s = seed >>> 0 || 1;
+    Math.random = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
+    try {
+      const seen = new Set();
+      items = Array.from({ length: n }, make).filter(x => {
+        const key = [x.prompt ?? x.q, x.explain, x.answer].join('|');
+        return !seen.has(key) && seen.add(key);
+      });
+    } finally { Math.random = real; }
+    return items;
+  };
+  const draw = () => {
+    const x = pick(all());
+    return { ...x, ...(x.options && { options: shuffle(x.options) }), ...(x.picNode && { picNode: x.picNode.cloneNode(true) }) };
+  };
+  draw.all = all;
+  BANKS.push(draw);
+  return draw;
+}
+
 /** Kind words for a right answer, chosen at random.
     MashaAllah and Alhamdulillah are only used in the Islam games (see usePraise). */
 const GENERAL_PRAISE = ['Well done!', 'Great job!', 'Excellent!', 'Amazing!'];

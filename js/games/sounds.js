@@ -172,10 +172,12 @@ const explorerRound = () => shuffle([
   silentLetter(pick(SILENT)),
   longSyllables(),
 ]);
-// Every spoken line of the harder rounds, for the voice clip list.
+// Every spoken line of the harder rounds, syllables and sounds, for the voice clip list.
 export const EXPLORER_LINES = [
   ...HARD_RHYMES.map(hardRhyme), ...ODD_ONE_OUT.map(oddOneOut), ...SAME_START.map(sameStart), ...SILENT.map(silentLetter),
-].flatMap(q => [q.prompt, q.explain]);
+  ...SYLLABLES.map(w => syllables([w])),
+].flatMap(q => [q.say || q.prompt, q.explain])
+  .concat(DIGRAPHS.flatMap(d => [`Which word has the ${d.sound} sound?`, ...d.yes.map(([w]) => `${w} has the ${d.sound} sound.`)]));
 
 export default {
   id: 'sounds',

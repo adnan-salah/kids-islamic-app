@@ -6,7 +6,7 @@
 import { freshPick } from '../fresh.js';
 import { runQuiz, starsFrom } from '../quiz.js';
 
-const LITTLE = [
+export const LITTLE = [
   { pic: '🌙', prompt: 'Ramadan starts when we see the new…', options: ['🌙 Moon', '☀️ Sun', '🌧️ Rain'], answer: '🌙 Moon' },
   { pic: '🏮', prompt: 'Which one is a lantern?', options: ['🏮 Lantern', '🚗 Car', '🍌 Banana'], answer: '🏮 Lantern' },
   { pic: '🎉', prompt: 'On Eid we say…', options: ['Eid Mubarak', 'Good night', 'Goodbye'], answer: 'Eid Mubarak' },
@@ -14,11 +14,11 @@ const LITTLE = [
   { pic: '🤲', prompt: 'In Ramadan we do lots of…', options: ['🤲 Dua', '😠 Shouting', '🛌 Sleeping all day'], answer: '🤲 Dua' },
 ];
 
-const OLDER = [
+export const OLDER = [
   { prompt: 'When do Muslims fast in Ramadan?', options: ['From dawn until sunset', 'From lunch until dinner', 'All night'], answer: 'From dawn until sunset' },
   { prompt: 'What is the meal before dawn called?', options: ['Suhoor', 'Iftar', 'Eid'], answer: 'Suhoor' },
   { prompt: 'What is the meal that breaks the fast called?', options: ['Iftar', 'Suhoor', 'Hajj'], answer: 'Iftar' },
-  { prompt: 'The Prophet ﷺ liked to break his fast with…', options: ['Dates and water', 'Cake', 'Chips'], answer: 'Dates and water' },
+  { prompt: 'The Prophet ﷺ liked to break his fast with…', say: 'The Prophet, peace be upon him, liked to break his fast with…', options: ['Dates and water', 'Cake', 'Chips'], answer: 'Dates and water' },
   { prompt: 'Which book was first revealed in Ramadan?', options: ['The Quran', 'A story book', 'A maths book'], answer: 'The Quran' },
   { prompt: 'Which night is better than a thousand months?', options: ['Laylat al-Qadr', 'New Year’s Eve', 'Friday night'], answer: 'Laylat al-Qadr' },
   { prompt: 'Ramadan is which month of the Islamic year?', options: ['The 9th', 'The 1st', 'The 12th'], answer: 'The 9th' },

@@ -9,9 +9,9 @@
      Normal - Year 2-3: adding and taking away to 100, 2, 3, 5, 10 tables.
      Turbo  - Year 4-6: all tables, 3-digit sums, sharing, 2-digit × 1-digit.
    Champions start on Turbo. Anyone can pick either level.
-   Questions are made fresh every game, so they use the tablet voice.
+   Questions come from a fixed bank, so each has a recorded voice clip.
    ========================================================= */
-import { el, speak, sfx, toast, wiggle, shuffle, pick, PRAISE } from '../core.js';
+import { el, speak, sfx, toast, wiggle, shuffle, pick, bank, PRAISE } from '../core.js';
 
 const rand = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
 const RACE_STEPS = 8;     // right answers needed to finish the race
@@ -53,6 +53,9 @@ function turboQuestion() {
   const teams = rand(4, 12), size = 11;
   return { q: `${teams} soccer teams each have ${size} players. How many players?`, answer: teams * size, spread: 11 };
 }
+
+/* Fixed banks so every question has a recorded voice clip. */
+const normal = bank(normalQuestion, 40, 201), turbo = bank(turboQuestion, 40, 202);
 
 export default {
   noRun: true, // opens on a menu, so Play leaves it out
@@ -97,7 +100,7 @@ export default {
     }
 
     const make = () => {
-      const item = level === 'turbo' ? turboQuestion() : normalQuestion();
+      const item = level === 'turbo' ? turbo() : normal();
       return { ...item, options: choices(item.answer, item.spread || 3, 0) };
     };
 

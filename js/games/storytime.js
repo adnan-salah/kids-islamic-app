@@ -6,7 +6,7 @@
    ========================================================= */
 import { storyGame } from './stories.js';
 
-const TALES = [
+export const TALES = [
   {
     id: 'share', title: 'Noor Shares the Strawberries', emoji: '🍓',
     pages: [

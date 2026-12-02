@@ -17,10 +17,11 @@
               area, negative numbers, factors, primes, order of operations.
    Each child has their own maths level that moves up after two perfect
    games and down after two hard ones (see mathsLevelOf).
-   Questions are made up fresh each game, so it never gets stale.
+   Questions come from a fixed bank per level (see bank in core.js),
+   so every one has a recorded voice clip.
    Rakah counts used (fard): Fajr 2, Dhuhr 4, Asr 4, Maghrib 3, Isha 4.
    ========================================================= */
-import { shuffle, pick } from '../core.js';
+import { shuffle, pick, bank } from '../core.js';
 import { runQuiz, starsFrom } from '../quiz.js';
 
 const dollars = n => '$' + (Number.isInteger(n) ? n : n.toFixed(2));
@@ -55,11 +56,11 @@ function littleQuestion() {
     return { prompt: `How many ${name}?`, pic: e.repeat(n), picClass: 'count', options: choices(n, 2, 1), answer: String(n), explain: `Yes, ${n}!` };
   }
   if (kind === 3) {
-    const a = rand(1, 3), b = rand(1, 2);
+    const a = rand(2, 3), b = rand(1, 2);
     return { prompt: `${a} ${name} and ${b} more. How many altogether?`, pic: `${e.repeat(a)} ➕ ${e.repeat(b)}`, picClass: 'count', options: choices(a + b, 2, 1), answer: String(a + b), explain: `${a} and ${b} make ${a + b}!` };
   }
   const a = rand(3, 6), b = rand(1, 3);
-  return { prompt: `There are ${a} ${name}. ${b} go away. How many are left?`, pic: e.repeat(a), picClass: 'count', options: choices(a - b, 2, 0), answer: String(a - b), explain: `${a} take away ${b} is ${a - b}.` };
+  return { prompt: `There are ${a} ${name}. ${b} ${b === 1 ? 'goes' : 'go'} away. How many are left?`, pic: e.repeat(a), picClass: 'count', options: choices(a - b, 2, 0), answer: String(a - b), explain: `${a} take away ${b} is ${a - b}.` };
 }
 
 /* ---------- Explorers (Year 2-3) ---------- */
@@ -147,6 +148,10 @@ function championQuestion() {
   }
 }
 
+/* Fixed banks so every question has a recorded voice clip. */
+const MAKERS = [null, bank(littleQuestion, 40, 101), bank(explorerQuestion, 60, 102), bank(harderQuestion, 60, 103),
+  bank(challengerQuestion, 60, 104), bank(championQuestion, 60, 105)];
+
 export default {
   id: 'maths',
   title: 'Maths Fun',
@@ -157,7 +162,6 @@ export default {
     const { root, band, child } = ctx;
     // Each child has a maths level (1 to 5) that moves up and down by itself.
     const level = band === 'little' ? 1 : mathsLevelOf(child);
-    const MAKERS = [null, littleQuestion, explorerQuestion, harderQuestion, challengerQuestion, championQuestion];
     const count = band === 'little' ? 6 : level >= 4 ? 12 : 10;
     // The first two questions are a level easier, as a warm-up.
     const make = i => (i < 2 && level > 2 ? MAKERS[level - 1] : MAKERS[level])();
