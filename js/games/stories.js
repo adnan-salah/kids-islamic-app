@@ -107,15 +107,18 @@ export const STORIES = [
   },
 ];
 
-export default {
-  id: 'stories',
-  title: 'Prophet Stories',
-  emoji: '📜',
+export default storyGame({ id: 'stories', title: 'Prophet Stories', emoji: '📜' }, STORIES);
+
+/* A read-to-me story game: pick a story, hear it page by page, then a few questions.
+   Story Time (storytime.js) uses it too. */
+export function storyGame(meta, stories) {
+  return {
+  ...meta,
   bands: ['little', 'explorer', 'champion'],
 
   start(ctx) {
     const { root, band } = ctx;
-    const list = STORIES.filter(s => band === 'champion' || !s.champion);
+    const list = stories.filter(s => band === 'champion' || !s.champion);
     const qCount = { little: 1, explorer: 2, champion: 3 }[band];
 
     // Choose a story.
@@ -160,3 +163,4 @@ export default {
     }
   },
 };
+}

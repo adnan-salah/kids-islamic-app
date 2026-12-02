@@ -1355,3 +1355,31 @@ body.calm :is(.br-scene .glow, .br-tray .glow, .br-go.glow, .br-piece.held) { an
 .options[data-listening] .option { opacity: .6; transition: opacity .3s; }
 .light { display: inline-block; width: .9em; height: .9em; border-radius: 50%; margin-right: .4em; vertical-align: -.1em; background: #cbd5e1; }
 .light.green { background: #16a34a; } .light.yellow { background: #eab308; } .light.red { background: #dc2626; }
+
+/* ---------- Play button (home) ---------- */
+.play-btn {
+  display: flex; align-items: center; gap: .6rem; flex-shrink: 0;
+  font-size: 2.2rem; font-weight: 700; color: #fff;
+  padding: .9rem 2.4rem; border-radius: 999px;
+  background: linear-gradient(#22c55e, #15803d);
+  box-shadow: 0 7px 0 #166534, 0 12px 22px #0003;
+}
+.play-btn .play-icon { font-size: 2rem; }
+.play-btn:active { transform: translateY(4px); box-shadow: 0 3px 0 #166534; }
+body:not(.calm) .play-btn { animation: play-pulse 2.4s ease-in-out infinite; }
+@keyframes play-pulse { 50% { transform: scale(1.05); } }
+
+/* ---------- Prize pick (done screen) ---------- */
+.prize-pick { display: flex; align-items: center; justify-content: center; gap: .8rem; margin: .3rem 0; }
+.prize-btn { font-size: 2.4rem; width: 4.2rem; height: 4.2rem; border-radius: 1rem; background: #fff; box-shadow: 0 4px 0 #0002; }
+.prize-btn:active { transform: translateY(3px); }
+.prize-got { font-size: 2.6rem; }
+
+/* ---------- Sticker break (age 3) ---------- */
+.sticker-break { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+.sticker-row { display: flex; gap: .6rem; }
+.sticker-pick { font-size: 2.6rem; width: 4.6rem; height: 4.6rem; border-radius: 1rem; background: #fff; box-shadow: 0 4px 0 #0002; }
+.sticker-pick.on { outline: 5px solid var(--teal); }
+.sticker-board { position: relative; width: min(46rem, 90vw); height: min(52vh, 26rem); border-radius: 1.5rem; background: #fffbeb; box-shadow: inset 0 0 0 4px #fde68a; overflow: hidden; touch-action: none; }
+.sticker-scene { position: absolute; inset: 0; display: grid; place-items: center; font-size: min(14rem, 30vh); opacity: .9; pointer-events: none; }
+.stuck { position: absolute; font-size: 2.6rem; transform: translate(-50%, -50%); pointer-events: none; }

@@ -38,12 +38,13 @@ import sorting from './sorting.js';
 import safety from './safety.js';
 import lunchbox from './lunchbox.js';
 import shop from './shop.js';
+import storytime from './storytime.js';
 
 // The My games screen shows one section per subject, in this order.
 export const SUBJECTS = [
   // bg: borrows another subject's background picture until Willow Woods has its own art.
   { id: 'woods', name: 'Salahs’ Smartspace', emoji: '🌳', sub: '6 friends to help', games: [woods] },
-  { id: 'english', name: 'English', emoji: '📚', games: [sounds, words, grammar] },
+  { id: 'english', name: 'English', emoji: '📚', games: [sounds, words, grammar, storytime] },
   { id: 'maths', name: 'Maths', emoji: '🔢', games: [maths, sports, clock] },
   { id: 'geo', name: 'Geography', emoji: '🌍', games: [globe, flags, worldQuiz] },
   { id: 'world', name: 'Science & nature', emoji: '🔬', games: [world, experiments, sorting] },

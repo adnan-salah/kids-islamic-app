@@ -4,7 +4,7 @@
             plus My levels (levels, tiers, real rewards), the treasure chest, and a Parent area
             behind a hold-and-PIN lock.
    ========================================================= */
-import { loadState, saveState, resetState, speak, stopSpeech, sayFirst, usePraise, sfx, el, pick, toast, englishVoices, voiceSettings, setVoice, NATURAL, askGrownUp, hasPin, setPin, clearPin, pinPad } from './core.js';
+import { loadState, saveState, resetState, speak, stopSpeech, sayFirst, usePraise, sfx, el, pick, shuffle, toast, englishVoices, voiceSettings, setVoice, NATURAL, askGrownUp, hasPin, setPin, clearPin, pinPad } from './core.js';
 import { GAMES, SUBJECTS } from './games/index.js';
 import { WOODS_BANDS, woodsBand, ageFrom } from './games/woods/bands.js';
 import { kasem, kasemSays, buddy, confetti, recordPlay, streakOf, gamesToday, chestReady, chestOpenedToday, openChest, GAMES_FOR_CHEST, CHEST_STARS, TREASURES } from './fun.js';
@@ -180,6 +180,7 @@ function childBar(child, onBack, backIcon = '⬅️', backLabel = 'Back') {
 /* ---------- Screen 2: pick a subject ---------- */
 function showGames(childId) {
   const child = findChild(childId);
+  run = null;
   document.body.dataset.band = child.band;
   setBg('home');
   const subjects = SUBJECTS.filter(s => s.games.some(g => g.bands.includes(child.band)));
@@ -198,10 +199,87 @@ function showGames(childId) {
     childBar(child, showWho, '👥', 'Change player'),
     el('div', { class: 'home-row' },
       kasemSays('hi', `Hi ${child.name}! What shall we learn?`),
+      el('button', { class: 'play-btn pop-in', 'aria-label': 'Play', onclick: () => { sfx.tap(); startRun(childId); } },
+        el('span', { class: 'play-icon', 'aria-hidden': 'true' }, '▶'), 'Play'),
       keepPlaying(child)),
     el('div', { class: 'subject-grid' }, cards),
   );
-  speak('Pick a subject!');
+  speak(['Tap Play, or pick a subject!']);
+}
+
+/* ---------- Play: a mixed run of games picked for this child ----------
+   One big button, no choosing: 3 games from different subjects, the ones
+   this child has played least first, always one Islam game. Subjects with
+   their own world (Smartspace) or no end (Art) are left out, and so are
+   games that open on a menu (noRun). */
+const RUN_LENGTH = 3;
+let run = null; // { ids, i } while a run is going
+function pickRun(child) {
+  const ok = GAMES.filter(g => g.bands.includes(child.band) && !g.noRun && !['woods', 'art'].includes(subjectOf(g.id).id));
+  const score = g => (child.played[g.id]?.times || 0) + Math.random() * 2;
+  const sorted = ok.map(g => [g, score(g)]).sort((a, b) => a[1] - b[1]).map(([g]) => g);
+  const out = [], used = new Set();
+  const islam = sorted.find(g => subjectOf(g.id).id === 'islam');
+  if (islam) { out.push(islam); used.add('islam'); }
+  for (const g of sorted) {
+    const sub = subjectOf(g.id).id;
+    if (out.length < RUN_LENGTH && !used.has(sub)) { out.push(g); used.add(sub); }
+  }
+  return shuffle(out).map(g => g.id);
+}
+function startRun(childId) {
+  run = { ids: pickRun(findChild(childId)), i: 0 };
+  playGame(childId, run.ids[0]);
+}
+function nextInRun(childId) {
+  run.i++;
+  const go = () => playGame(childId, run.ids[run.i]);
+  findChild(childId).band === 'little' ? showBreak(childId, go) : go();
+}
+
+/* ---------- Sticker break (age 3, between games in a run) ----------
+   Nothing to get right: pick a sticker, tap the picture to stick it on. */
+const STICKERS = ['⭐', '🌙', '🌸', '🐠', '🦋', '🎈', '🍓', '🌈', '🐢', '🌷'];
+const SCENES = ['🏮', '🕌', '🌳', '🏖️'];
+function showBreak(childId, then) {
+  setBg('home');
+  let sticker = STICKERS[0];
+  const picks = STICKERS.slice(0, 6).map((st, i) => el('button', { class: `sticker-pick ${i ? '' : 'on'}`, 'aria-label': `Sticker ${st}`, onclick: e => {
+    sfx.tap(); sticker = st;
+    picks.forEach(b => b.classList.toggle('on', b === e.currentTarget));
+  } }, st));
+  const board = el('div', { class: 'sticker-board', 'aria-label': 'Tap to add a sticker' }, el('span', { class: 'sticker-scene' }, pick(SCENES)));
+  board.addEventListener('pointerdown', e => {
+    const r = board.getBoundingClientRect();
+    if (board.children.length > 40) board.children[1].remove(); // keep it light
+    board.append(el('span', { class: 'stuck pop-in', style: `left:${((e.clientX - r.left) / r.width) * 100}%;top:${((e.clientY - r.top) / r.height) * 100}%` }, sticker));
+    sfx.pop();
+  });
+  app.replaceChildren(
+    el('div', { class: 'topbar' },
+      el('button', { class: 'icon-btn', 'aria-label': 'Home', onclick: () => { run = null; showGames(childId); } }, '🏠'),
+      el('h1', {}, '🎨 Sticker time!')),
+    el('div', { class: 'sticker-break' },
+      el('div', { class: 'sticker-row' }, picks),
+      board,
+      el('button', { class: 'big-btn', onclick: () => { sfx.tap(); then(); } }, el('span', { class: 'btn-pic' }, '▶️'), 'Next game')));
+  speak('Sticker time! Tap to add stickers.');
+}
+
+/* ---------- Prizes: after each game the child picks one for their shelf ---------- */
+const PRIZES = ['🏮', '🌙', '⭐', '🕌', '🌴', '🐪', '🌷', '🌻', '⚽', '🏎️', '🎈', '🧸', '🐠', '🦋', '🌈', '📚', '🍉', '🐢', '🚀', '🪁', '🦒', '🐬', '🍩', '🧁', '🏰', '🛶', '🌍', '🔭', '🪀', '👑'];
+function prizePicker(child) {
+  const have = new Set(child.prizes || []);
+  const offer = shuffle(PRIZES.filter(p => !have.has(p))).slice(0, 3);
+  if (!offer.length) return null; // the shelf is full
+  const box = el('div', { class: 'prize-pick' }, el('span', { class: 'sub' }, '🎁 Pick a prize:'),
+    offer.map(p => el('button', { class: 'prize-btn', 'aria-label': `Prize ${p}`, onclick: () => {
+      sfx.right();
+      (child.prizes ??= []).push(p);
+      saveState(state);
+      box.replaceChildren(el('span', { class: 'prize-got pop-in' }, p), el('span', { class: 'sub' }, 'Added to your shelf!'));
+    } }, p)));
+  return box;
 }
 
 /* The last two games this child played, one tap from the home screen. */
@@ -306,7 +384,11 @@ function showLevels(childId) {
       el('h2', { class: 'book-title' }, `🎁 Treasures found: ${found.length} of ${TREASURES.length}`),
       el('p', { class: 'book-line small' }, 'Play 3 games in a day to open the treasure chest.'),
       el('div', { class: 'sticker-grid small' }, TREASURES.map(t =>
-        el('div', { class: `sticker ${found.includes(t) ? '' : 'locked'}` }, found.includes(t) ? t : '❔')))),
+        el('div', { class: `sticker ${found.includes(t) ? '' : 'locked'}` }, found.includes(t) ? t : '❔'))),
+      el('h2', { class: 'book-title' }, `🧸 My shelf: ${(child.prizes || []).length} of ${PRIZES.length}`),
+      el('p', { class: 'book-line small' }, 'Pick a prize after every game.'),
+      el('div', { class: 'sticker-grid small' }, PRIZES.map(p =>
+        el('div', { class: `sticker ${child.prizes?.includes(p) ? '' : 'locked'}` }, child.prizes?.includes(p) ? p : '❔')))),
   );
   speak('Here are your levels! Keep earning stars to level up.');
 }
@@ -382,6 +464,7 @@ function showChest(childId) {
 }
 
 /* ---------- Screen 3: a game ---------- */
+const gameTitle = id => GAMES.find(g => g.id === id)?.title || '';
 function subjectOf(gameId) {
   return SUBJECTS.find(s => s.games.some(g => g.id === gameId));
 }
@@ -401,7 +484,10 @@ function playGame(childId, gameId) {
   // Once a child has started playing, the back arrow asks before it quits.
   let touches = 0;
   root.addEventListener('pointerdown', () => { touches++; });
-  const leave = () => { finished = true; lives = null; trackGame(null); stopSpeech(); showSubject(childId, subject.id); };
+  const leave = () => {
+    finished = true; lives = null; trackGame(null); stopSpeech();
+    if (run) { run = null; showGames(childId); } else showSubject(childId, subject.id);
+  };
   const askLeave = () => {
     if (touches < 3 || document.querySelector('.leave-ask')) return leave();
     const close = () => box.remove();
@@ -552,7 +638,7 @@ function showLost(childId, gameId) {
         missed.slice(-2).map(m => el('p', {}, el('span', { class: 'missed-q' }, m.q), el('span', { class: 'missed-a' }, `✅ ${m.answer}`)))) : null,
       el('div', { class: 'row' },
         el('button', { class: 'big-btn', onclick: () => playGame(childId, gameId) }, el('span', { class: 'btn-pic' }, '🔁'), 'Try again'),
-        el('button', { class: 'big-btn secondary', onclick: () => showSubject(childId, subject.id) }, el('span', { class: 'btn-pic' }, '🎮'), 'More games'))));
+        el('button', { class: 'big-btn secondary', onclick: () => { run = null; showSubject(childId, subject.id); } }, el('span', { class: 'btn-pic' }, '🎮'), 'More games'))));
   speak(['Nearly there!', 'Your hearts are full again. Have another go!']);
 }
 
@@ -633,7 +719,13 @@ function showDone(childId, gameId, stars, message, lv = {}, before = 0) {
         : left > 0 && !chestOpenedToday(child)
           ? el('p', { class: 'note big-note' }, `🎁 ${left} more game${left > 1 ? 's' : ''} today to open the treasure chest!`)
           : null,
-      el('div', { class: 'row' },
+      prizePicker(child),
+      run ? el('div', { class: 'row' },
+        run.i + 1 < run.ids.length
+          ? el('button', { class: 'big-btn', onclick: () => nextInRun(childId) }, el('span', { class: 'btn-pic' }, '▶️'), `Next: ${gameTitle(run.ids[run.i + 1])}`)
+          : el('button', { class: 'big-btn', onclick: () => startRun(childId) }, el('span', { class: 'btn-pic' }, '▶️'), 'Play more'),
+        el('button', { class: 'big-btn secondary', onclick: () => { run = null; showGames(childId); } }, el('span', { class: 'btn-pic' }, '🏠'), 'Home'))
+      : el('div', { class: 'row' },
         el('button', { class: 'big-btn', onclick: () => playGame(childId, gameId) }, el('span', { class: 'btn-pic' }, '🔁'), 'Play again'),
         el('button', { class: 'big-btn secondary', onclick: () => showSubject(childId, subject.id) }, el('span', { class: 'btn-pic' }, '🎮'), 'More games'),
       ),
