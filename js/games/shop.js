@@ -87,6 +87,7 @@ export default {
       speak(say);
 
       function pay() {
+        if (pay.done) return; // a second tap on Pay while Noor says thanks must not skip the next item
         const sum = tray.reduce((t, m) => t + m.c, 0);
         const q = change ? `Change from ${money(paid)} for ${money(price)}` : `Pay ${money(price)}`;
         if (sum !== target) {
@@ -98,6 +99,7 @@ export default {
           speak(line);
           return;
         }
+        pay.done = true;
         sfx.right({ q });
         confetti({ count: 50 });
         const best = fewest(target, allowed);

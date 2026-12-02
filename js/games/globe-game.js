@@ -12,6 +12,7 @@
                 After a wrong guess: a clue (the continent, then which
                 way to go from the country they tapped). After 2 misses
                 (3 for Champions) the country is shown in red.
+     Flag hunt - the same game, but a flag is shown instead of the name.
      Find a place   - continents, regions (the Middle East, Scandinavia…),
                 oceans and seas, with a clue after each wrong guess.
    Each child gets places they have not found lately first (fresh.js).
@@ -55,14 +56,16 @@ export default {
         el('div', { class: 'prompt' },
           el('button', { class: 'icon-btn', 'aria-label': 'Say it again', onclick: () => speak('Spin the globe! Explore, or find a country.') }, '🔊'),
           el('p', {}, 'Spin the globe! Explore, or find a country.')),
-        el('div', { class: 'tile-grid' },
+        el('div', { class: 'tile-grid globe-menu' },
           el('button', { class: 'tile', onclick: () => { sfx.tap(); explore(); } },
             el('span', { class: 'emoji' }, '🔍'), el('span', { class: 'label' }, 'Explore')),
           el('button', { class: 'tile', onclick: () => { sfx.tap(); findIt(); } },
             el('span', { class: 'emoji' }, '🎯'), el('span', { class: 'label' }, 'Find a country')),
+          el('button', { class: 'tile', onclick: () => { sfx.tap(); findIt(true); } },
+            el('span', { class: 'emoji' }, '🚩'), el('span', { class: 'label' }, 'Flag hunt')),
           el('button', { class: 'tile', onclick: () => { sfx.tap(); findPlace(); } },
             el('span', { class: 'emoji' }, '🌊'), el('span', { class: 'label' }, band === 'little' ? 'Find a continent' : 'Find a place'))),
-        kasemSays('globe', `🌍 You have found ${child.found.length} countries so far. Can you find them all?`),
+        kasemSays('globe', `🌍 You have found ${child.found.length} countries. Can you find them all?`),
       );
       speak('Spin the globe! Explore, or find a country.');
     }
@@ -74,19 +77,19 @@ export default {
       const count = el('span', { class: 'pop-count' });
       const showCount = () => { count.textContent = `🌍 ${child.found.length}`; };
       showCount();
-      const globe = createGlobe({ size: 620, onTap });
+      const globe = createGlobe({ size: 620, onTap, detailed: true });
       globe.autoSpin(true);
       for (const id of child.found) globe.mark(id, 'found');
       root.replaceChildren(
         el('div', { class: 'prompt' },
           el('button', { class: 'icon-btn', 'aria-label': 'Say it again', onclick: () => speak('Spin the globe and tap a country.') }, '🔊'),
           el('p', {}, 'Spin the globe and tap a country.'), count),
-        el('div', { class: 'globe-layout' }, globe.el, info),
-        el('div', { class: 'row center' },
+        // The done button sits under the facts, so it never drops below the screen when a long fact shows.
+        el('div', { class: 'globe-layout' }, globe.el, el('div', { class: 'globe-side' }, info,
           el('button', { class: 'big-btn', onclick: () => {
             const stars = newOnes >= 5 ? 3 : newOnes >= 2 ? 2 : 1;
             ctx.finish(stars, newOnes ? `You found ${newOnes} new ${newOnes === 1 ? 'country' : 'countries'}!` : 'Great exploring!');
-          } }, '✅ I’m done')));
+          } }, '✅ I’m done'))));
       speak('Spin the globe and tap a country.');
 
       function onTap(c) {
@@ -108,31 +111,34 @@ export default {
     }
 
     /* ---------- Find it ---------- */
-    function findIt() {
+    /* flags: show a flag instead of a name ("Flag hunt"). */
+    function findIt(flags = false) {
       const max = MAX_LEVEL[band];
       const pool = Object.entries(FACTS).filter(([, f]) => f.level <= max).map(([id]) => id).filter(byId);
       // Champions get mostly the harder ones.
       const targets = band === 'champion'
         ? [...freshPick(child, 'globe-hard', pool.filter(id => FACTS[id].level >= 2), ROUNDS.champion - 2), ...freshPick(child, 'globe-easy', pool.filter(id => FACTS[id].level === 1), 2)]
-        : freshPick(child, `globe-${band}`, pool, ROUNDS[band]);
+        : freshPick(child, `${flags ? 'flag' : 'globe'}-${band}`, pool, ROUNDS[band]);
       const rounds = shuffle(targets);
-      let round = 0, mistakes = 0, misses = 0;
+      let round = 0, mistakes = 0, misses = 0, waiting = false; // waiting: right answer given, next one not asked yet
       const prompt = el('p', {});
+      const flag = el('span', { class: 'flag-ask' });
       const dots = el('div', { class: 'dots' });
-      const globe = createGlobe({ size: 620, onTap });
+      const globe = createGlobe({ size: 620, onTap, detailed: true });
       root.replaceChildren(
         el('div', { class: 'prompt' },
           el('button', { class: 'icon-btn', 'aria-label': 'Say it again', onclick: () => speak(prompt.textContent) }, '🔊'),
-          prompt),
+          flags ? flag : null, prompt),
         globe.el, dots);
       next();
 
       function next() {
-        misses = 0;
+        misses = 0; waiting = false;
         globe.clearMarks(); globe.label(null);
         const c = byId(rounds[round]).c;
-        const capitalQ = band === 'champion' && c.capital && !NO_CAPITAL_Q.includes(c.id) && Math.random() < 0.35;
-        prompt.textContent = capitalQ ? `Find the country whose capital is ${c.capital}!` : `Find ${theName(c)}!`;
+        const capitalQ = !flags && band === 'champion' && c.capital && !NO_CAPITAL_Q.includes(c.id) && Math.random() < 0.35;
+        flag.textContent = c.flag;
+        prompt.textContent = flags ? 'Which country has this flag?' : capitalQ ? `Find the country whose capital is ${c.capital}!` : `Find ${theName(c)}!`;
         dots.replaceChildren(...rounds.map((_, i) => el('span', { class: i < round ? 'dot done' : i === round ? 'dot now' : 'dot' })));
         if (band === 'little') { globe.mark(c.id, 'target'); globe.zoom(1); }
         speak(prompt.textContent);
@@ -140,7 +146,7 @@ export default {
 
       function onTap(tapped) {
         const want = rounds[round];
-        if (!tapped) return;
+        if (!tapped || waiting) return; // taps while Noor praises the last answer don't count
         if (tapped.id === want) {
           sfx.right();
           globe.mark(want, 'right'); globe.label(want);
@@ -148,12 +154,12 @@ export default {
           const c = tapped, f = FACTS[c.id];
           const praise = praiseFor(c.name);
           toast(`${praise} ${c.flag}`);
-          round++;
+          round++; waiting = true;
           globe.spinTo(want);
           speakThen([praise, `That is ${theName(c)}.`], 1500).then(() => {
             if (!root.isConnected) return;
             if (round < rounds.length) next();
-            else ctx.finish(mistakes <= rounds.length / 2 ? 3 : 2, 'You are a globe expert!');
+            else ctx.finish(mistakes <= rounds.length / 2 ? 3 : 2, flags ? 'You are a flag expert!' : 'You are a globe expert!');
           });
         } else {
           mistakes++; misses++;
@@ -184,10 +190,10 @@ export default {
       const rounds = band === 'champion'
         ? [...freshPick(child, 'places-hard', pool.filter(p => p.level >= 2), n - 2, p => p.id), ...freshPick(child, 'places-easy', pool.filter(p => p.level === 1), 2, p => p.id)]
         : freshPick(child, `places-${band}`, pool, n, p => p.id);
-      let round = 0, mistakes = 0, misses = 0;
+      let round = 0, mistakes = 0, misses = 0, waiting = false; // waiting: right answer given, next one not asked yet
       const prompt = el('p', {});
       const dots = el('div', { class: 'dots' });
-      const globe = createGlobe({ size: 620, onTap });
+      const globe = createGlobe({ size: 620, onTap, detailed: true });
       root.replaceChildren(
         el('div', { class: 'prompt' },
           el('button', { class: 'icon-btn', 'aria-label': 'Say it again', onclick: () => speak(prompt.dataset.say) }, '🔊'),
@@ -202,7 +208,7 @@ export default {
       }
 
       function next() {
-        misses = 0;
+        misses = 0; waiting = false;
         globe.clearMarks(); globe.label(null); globe.spot(null);
         const p = rounds[round];
         const line = `Find ${p.name}! ${p.boxes ? 'Tap the water.' : 'Tap any country in it.'}`;
@@ -215,7 +221,7 @@ export default {
 
       function onTap(tapped, ll) {
         const p = rounds[round];
-        if (!ll) return;
+        if (!ll || waiting) return; // taps while Noor praises the last answer don't count
         const water = tapped ? null : waterAt(ll);
         const ok = p.boxes
           ? !!water && (water.id === p.id || OCEAN_OF[water.id] === p.id)
@@ -227,7 +233,7 @@ export default {
           confetti({ count: 60 });
           const praise = praiseFor(p.name);
           toast(`${praise} ${p.emoji}`);
-          round++;
+          round++; waiting = true;
           speakThen([praise, `That is ${p.name}.`], 1500).then(() => {
             if (!root.isConnected) return;
             if (round < rounds.length) next();

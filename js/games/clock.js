@@ -10,6 +10,7 @@
    ========================================================= */
 import { el, shuffle, pick, bank } from '../core.js';
 import { runQuiz, starsFrom } from '../quiz.js';
+import { freshPick } from '../fresh.js';
 
 const rand = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
 const NS = 'http://www.w3.org/2000/svg';
@@ -163,8 +164,8 @@ export default {
     const { root } = ctx;
     const band = ctx.harder ? 'champion' : ctx.band; // harder maths gets the Champions' questions
     const questions = shuffle([
-      ...Array.from({ length: 5 }, TIME[band]),
-      ...Array.from({ length: 5 }, MONEY[band]),
+      ...TIME[band].some(5, (l, n) => freshPick(ctx.child, `clock-time-${band}`, l, n)),
+      ...MONEY[band].some(5, (l, n) => freshPick(ctx.child, `clock-money-${band}`, l, n)),
     ]);
     runQuiz(root, questions, mistakes =>
       ctx.finish(starsFrom(mistakes, band), 'You can tell the time and count money!'), { shuffleOptions: false });

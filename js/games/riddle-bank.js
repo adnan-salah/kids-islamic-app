@@ -52,7 +52,7 @@ export const EXPLORER = [
 
   // ---- Animals ----
   { q: 'I have a long trunk but I am not a tree, and I never pack a suitcase. What am I?', o: ['an elephant', 'a car', 'a giraffe', 'a squirrel'] },
-  { q: 'I carry my house on my back and I move very slowly. What am I?', o: ['a snail', 'a camel', 'a tortoise', 'a crab'] },
+  { q: 'I carry my house on my back and I move very slowly. What am I?', o: ['a snail', 'a camel', 'a hedgehog', 'a crab'] },
   { q: 'I am a bird but I cannot fly. I swim in icy water and wear a black and white coat. What am I?', o: ['a penguin', 'an ostrich', 'a seagull', 'a duck'] },
   { q: 'I have black and white stripes and I live in Africa, but I am not a horse. What am I?', o: ['a zebra', 'a tiger', 'a panda', 'a skunk'] },
   { q: 'I hop, I live in Australia, and my baby rides in my pouch. What am I?', o: ['a kangaroo', 'a koala', 'a rabbit', 'a frog'] },

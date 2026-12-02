@@ -18,6 +18,8 @@ const CORE = [
   'fonts/fredoka-latin-400-normal.woff2',
   'fonts/fredoka-latin-600-normal.woff2',
   'fonts/fredoka-latin-700-normal.woff2',
+  'img/globe/earth-map.jpg',
+  'img/globe/earth-real.jpg',
   'img/thumb/bg-art.jpg',
   'img/thumb/bg-english.jpg',
   'img/thumb/bg-fun.jpg',
