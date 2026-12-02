@@ -4,7 +4,7 @@
 name: Fetch voice clips
 on:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
     paths: [audio/clips.tsv]
 permissions:
   contents: write

@@ -4,9 +4,9 @@
             plus My levels (levels, tiers, real rewards), the treasure chest, and a Parent area
             behind a hold-and-PIN lock.
    ========================================================= */
-import { BANDS, loadState, saveState, resetState, speak, stopSpeech, sayFirst, usePraise, sfx, el, pick, toast, englishVoices, voiceSettings, setVoice, NATURAL, askGrownUp, hasPin, setPin, clearPin, pinPad } from './core.js';
+import { loadState, saveState, resetState, speak, stopSpeech, sayFirst, usePraise, sfx, el, pick, shuffle, toast, englishVoices, voiceSettings, setVoice, NATURAL, askGrownUp, hasPin, setPin, clearPin, pinPad } from './core.js';
 import { GAMES, SUBJECTS } from './games/index.js';
-import { WOODS_BANDS, woodsBand } from './games/woods/bands.js';
+import { WOODS_BANDS, woodsBand, ageFrom } from './games/woods/bands.js';
 import { kasem, kasemSays, buddy, confetti, recordPlay, streakOf, gamesToday, chestReady, chestOpenedToday, openChest, GAMES_FOR_CHEST, CHEST_STARS, TREASURES } from './fun.js';
 import { mathsLevelOf, MATHS_LEVELS } from './games/maths.js';
 import { trackGame, totals, daysAgo, today, missedSince } from './stats.js';
@@ -18,6 +18,27 @@ const applyCalm = () => document.body.classList.toggle('calm', !!state.calm); //
 applyCalm();
 migrate();
 
+/* ---------- Ramadan and Eid themes ----------
+   Automatic uses the expected dates below (they can be a day out, depending
+   on the moon), or a parent picks one in the parent area. While a theme is
+   on, the home screen is dressed up and the Ramadan & Eid game appears. */
+const SEASONS = [ // [theme, first day, last day]
+  ['ramadan', '2027-02-08', '2027-03-09'], ['eid', '2027-03-10', '2027-03-12'], ['eid', '2027-05-16', '2027-05-18'],
+  ['ramadan', '2028-01-28', '2028-02-25'], ['eid', '2028-02-26', '2028-02-28'], ['eid', '2028-05-05', '2028-05-07'],
+];
+function themeNow() {
+  const chosen = state.theme || 'auto';
+  if (chosen !== 'auto') return chosen === 'off' ? null : chosen;
+  const d = today();
+  return SEASONS.find(([, a, b]) => d >= a && d <= b)?.[0] || null;
+}
+function applyTheme() {
+  const t = themeNow();
+  document.body.dataset.theme = t || '';
+  GAMES.find(g => g.id === 'ramadan').bands = t ? ['little', 'explorer', 'champion'] : [];
+}
+applyTheme();
+
 /* Older saves: work out level totals and tiers without giving
    rewards for stars earned before levels existed. */
 function migrate() {
@@ -25,6 +46,8 @@ function migrate() {
     for (const rec of Object.values(c.played || {})) rec.total ??= rec.best * rec.times;
     c.tierSeen ??= tierOf(levelOf(c.stars));
     c.rewardsEarned ??= [];
+    // An Explorer with a birth month of 7+ years is the older Explorer (parent area can change it).
+    if (c.band === 'explorer' && c.older === undefined && ageFrom(c.birth) !== null) c.older = ageFrom(c.birth) >= 7;
   }
   saveState(state);
 }
@@ -178,6 +201,7 @@ function childBar(child, onBack, backIcon = '⬅️', backLabel = 'Back') {
 /* ---------- Screen 2: pick a subject ---------- */
 function showGames(childId) {
   const child = findChild(childId);
+  run = null;
   document.body.dataset.band = child.band;
   setBg('home');
   const subjects = SUBJECTS.filter(s => s.games.some(g => g.bands.includes(child.band)));
@@ -192,14 +216,92 @@ function showGames(childId) {
       fresh && !subject.sub ? el('span', { class: 'badge-new' }, `${fresh} new`) : null);
   });
   stagger(cards, 70);
-  app.replaceChildren(
+  app.replaceChildren(...[
     childBar(child, showWho, '👥', 'Change player'),
     el('div', { class: 'home-row' },
       kasemSays('hi', `Hi ${child.name}! What shall we learn?`),
+      el('button', { class: 'play-btn pop-in', 'aria-label': 'Play', onclick: () => { sfx.tap(); startRun(childId); } },
+        el('span', { class: 'play-icon', 'aria-hidden': 'true' }, '▶'), 'Play'),
       keepPlaying(child)),
+    themeNow() ? el('div', { class: 'season-banner pop-in' }, themeNow() === 'ramadan' ? '🌙 Ramadan Mubarak!' : '🎉 Eid Mubarak!') : null,
     el('div', { class: 'subject-grid' }, cards),
-  );
-  speak('Pick a subject!');
+  ].filter(Boolean));
+  speak(['Tap Play, or pick a subject!']);
+}
+
+/* ---------- Play: a mixed run of games picked for this child ----------
+   One big button, no choosing: 3 games from different subjects, the ones
+   this child has played least first, always one Islam game. Subjects with
+   their own world (Smartspace) or no end (Art) are left out, and so are
+   games that open on a menu (noRun). */
+const RUN_LENGTH = 3;
+let run = null; // { ids, i } while a run is going
+function pickRun(child) {
+  const ok = GAMES.filter(g => g.bands.includes(child.band) && !g.noRun && !['woods', 'art'].includes(subjectOf(g.id).id));
+  const score = g => (child.played[g.id]?.times || 0) + Math.random() * 2;
+  const sorted = ok.map(g => [g, score(g)]).sort((a, b) => a[1] - b[1]).map(([g]) => g);
+  const out = [], used = new Set();
+  const islam = sorted.find(g => subjectOf(g.id).id === 'islam');
+  if (islam) { out.push(islam); used.add('islam'); }
+  for (const g of sorted) {
+    const sub = subjectOf(g.id).id;
+    if (out.length < RUN_LENGTH && !used.has(sub)) { out.push(g); used.add(sub); }
+  }
+  return shuffle(out).map(g => g.id);
+}
+function startRun(childId) {
+  run = { ids: pickRun(findChild(childId)), i: 0 };
+  playGame(childId, run.ids[0]);
+}
+function nextInRun(childId) {
+  run.i++;
+  const go = () => playGame(childId, run.ids[run.i]);
+  findChild(childId).band === 'little' ? showBreak(childId, go) : go();
+}
+
+/* ---------- Sticker break (age 3, between games in a run) ----------
+   Nothing to get right: pick a sticker, tap the picture to stick it on. */
+const STICKERS = ['⭐', '🌙', '🌸', '🐠', '🦋', '🎈', '🍓', '🌈', '🐢', '🌷'];
+const SCENES = ['🏮', '🕌', '🌳', '🏖️'];
+function showBreak(childId, then) {
+  setBg('home');
+  let sticker = STICKERS[0];
+  const picks = STICKERS.slice(0, 6).map((st, i) => el('button', { class: `sticker-pick ${i ? '' : 'on'}`, 'aria-label': `Sticker ${st}`, onclick: e => {
+    sfx.tap(); sticker = st;
+    picks.forEach(b => b.classList.toggle('on', b === e.currentTarget));
+  } }, st));
+  const board = el('div', { class: 'sticker-board', 'aria-label': 'Tap to add a sticker' }, el('span', { class: 'sticker-scene' }, pick(SCENES)));
+  board.addEventListener('pointerdown', e => {
+    const r = board.getBoundingClientRect();
+    if (board.children.length > 40) board.children[1].remove(); // keep it light
+    board.append(el('span', { class: 'stuck pop-in', style: `left:${((e.clientX - r.left) / r.width) * 100}%;top:${((e.clientY - r.top) / r.height) * 100}%` }, sticker));
+    sfx.pop();
+  });
+  app.replaceChildren(
+    el('div', { class: 'topbar' },
+      el('button', { class: 'icon-btn', 'aria-label': 'Home', onclick: () => { run = null; showGames(childId); } }, '🏠'),
+      el('h1', {}, '🎨 Sticker time!')),
+    el('div', { class: 'sticker-break' },
+      el('div', { class: 'sticker-row' }, picks),
+      board,
+      el('button', { class: 'big-btn', onclick: () => { sfx.tap(); then(); } }, el('span', { class: 'btn-pic' }, '▶️'), 'Next game')));
+  speak('Sticker time! Tap to add stickers.');
+}
+
+/* ---------- Prizes: after each game the child picks one for their shelf ---------- */
+const PRIZES = ['🏮', '🌙', '⭐', '🕌', '🌴', '🐪', '🌷', '🌻', '⚽', '🏎️', '🎈', '🧸', '🐠', '🦋', '🌈', '📚', '🍉', '🐢', '🚀', '🪁', '🦒', '🐬', '🍩', '🧁', '🏰', '🛶', '🌍', '🔭', '🪀', '👑'];
+function prizePicker(child) {
+  const have = new Set(child.prizes || []);
+  const offer = shuffle(PRIZES.filter(p => !have.has(p))).slice(0, 3);
+  if (!offer.length) return null; // the shelf is full
+  const box = el('div', { class: 'prize-pick' }, el('span', { class: 'sub' }, '🎁 Pick a prize:'),
+    offer.map(p => el('button', { class: 'prize-btn', 'aria-label': `Prize ${p}`, onclick: () => {
+      sfx.right();
+      (child.prizes ??= []).push(p);
+      saveState(state);
+      box.replaceChildren(el('span', { class: 'prize-got pop-in' }, p), el('span', { class: 'sub' }, 'Added to your shelf!'));
+    } }, p)));
+  return box;
 }
 
 /* The last two games this child played, one tap from the home screen. */
@@ -304,7 +406,11 @@ function showLevels(childId) {
       el('h2', { class: 'book-title' }, `🎁 Treasures found: ${found.length} of ${TREASURES.length}`),
       el('p', { class: 'book-line small' }, 'Play 3 games in a day to open the treasure chest.'),
       el('div', { class: 'sticker-grid small' }, TREASURES.map(t =>
-        el('div', { class: `sticker ${found.includes(t) ? '' : 'locked'}` }, found.includes(t) ? t : '❔')))),
+        el('div', { class: `sticker ${found.includes(t) ? '' : 'locked'}` }, found.includes(t) ? t : '❔'))),
+      el('h2', { class: 'book-title' }, `🧸 My shelf: ${(child.prizes || []).length} of ${PRIZES.length}`),
+      el('p', { class: 'book-line small' }, 'Pick a prize after every game.'),
+      el('div', { class: 'sticker-grid small' }, PRIZES.map(p =>
+        el('div', { class: `sticker ${child.prizes?.includes(p) ? '' : 'locked'}` }, child.prizes?.includes(p) ? p : '❔')))),
   );
   speak('Here are your levels! Keep earning stars to level up.');
 }
@@ -380,6 +486,7 @@ function showChest(childId) {
 }
 
 /* ---------- Screen 3: a game ---------- */
+const gameTitle = id => GAMES.find(g => g.id === id)?.title || '';
 function subjectOf(gameId) {
   return SUBJECTS.find(s => s.games.some(g => g.id === gameId));
 }
@@ -399,7 +506,10 @@ function playGame(childId, gameId) {
   // Once a child has started playing, the back arrow asks before it quits.
   let touches = 0;
   root.addEventListener('pointerdown', () => { touches++; });
-  const leave = () => { finished = true; lives = null; trackGame(null); stopSpeech(); showSubject(childId, subject.id); };
+  const leave = () => {
+    finished = true; lives = null; trackGame(null); stopSpeech();
+    if (run) { run = null; showGames(childId); } else showSubject(childId, subject.id);
+  };
   const askLeave = () => {
     if (touches < 3 || document.querySelector('.leave-ask')) return leave();
     const close = () => box.remove();
@@ -419,6 +529,7 @@ function playGame(childId, gameId) {
         if (finished) return;
         finished = true;
         trackGame(null);
+        if (adapts(child, subject, game)) { adaptLevel(child, subject.id, -1); saveState(state); }
         showLost(childId, gameId);
       } }
     : null;
@@ -440,7 +551,7 @@ function playGame(childId, gameId) {
   game.start({
     root,
     child,
-    band: mathsBand(child, subject, gameId),
+    band: playBand(child, subject, game),
     harder: subject.id === 'maths' && child.band !== 'little' && mathsLevelOf(child) === 3,
     finish(stars, message) {
       if (finished) return; // child left the game early
@@ -455,6 +566,7 @@ function playGame(childId, gameId) {
       rec.times += 1;
       rec.total = (rec.total || 0) + stars;
       const lv = checkLevels(child, before);
+      if (adapts(child, subject, game)) adaptLevel(child, subject.id, stars === 3 ? 1 : 0);
       child.played[gameId] = rec;
       recordPlay(child);
       saveState(state);
@@ -548,7 +660,7 @@ function showLost(childId, gameId) {
         missed.slice(-2).map(m => el('p', {}, el('span', { class: 'missed-q' }, m.q), el('span', { class: 'missed-a' }, `✅ ${m.answer}`)))) : null,
       el('div', { class: 'row' },
         el('button', { class: 'big-btn', onclick: () => playGame(childId, gameId) }, el('span', { class: 'btn-pic' }, '🔁'), 'Try again'),
-        el('button', { class: 'big-btn secondary', onclick: () => showSubject(childId, subject.id) }, el('span', { class: 'btn-pic' }, '🎮'), 'More games'))));
+        el('button', { class: 'big-btn secondary', onclick: () => { run = null; showSubject(childId, subject.id); } }, el('span', { class: 'btn-pic' }, '🎮'), 'More games'))));
   speak(['Nearly there!', 'Your hearts are full again. Have another go!']);
 }
 
@@ -558,6 +670,38 @@ function showLost(childId, gameId) {
 function mathsBand(child, subject, gameId) {
   if (subject.id === 'maths' && child.band !== 'little' && gameId !== 'maths') return mathsLevelOf(child) >= 4 ? 'champion' : 'explorer';
   return child.band;
+}
+
+/* Every other subject moves each older child between the Explorer and
+   Champion versions of its games by itself: 2 perfect games in a row
+   (no mistakes) = up, 2 lost games in a row = down. child.shift[subject]
+   is 0 (own age group) or +1 / -1. An older Explorer (the 7-year-old)
+   starts one up. Changing the age group in the parent area resets it. */
+const STEPS = ['explorer', 'champion'];
+const adapts = (child, subject, game) =>
+  subject.id !== 'maths' && subject.id !== 'woods' && child.band !== 'little' && !game.noLives && !game.noStats;
+function shiftOf(child, subjectId) {
+  child.shift ??= {};
+  return (child.shift[subjectId] ??= child.band === 'explorer' && child.older ? 1 : 0);
+}
+const stepBand = (child, subjectId) =>
+  STEPS[Math.max(0, Math.min(STEPS.length - 1, STEPS.indexOf(child.band) + shiftOf(child, subjectId)))];
+const playBand = (child, subject, game) =>
+  adapts(child, subject, game) ? stepBand(child, subject.id) : mathsBand(child, subject, game.id);
+/* result: +1 perfect game, -1 lost game, 0 anything else (breaks a run). */
+function adaptLevel(child, subjectId, result) {
+  child.trend ??= {};
+  const prev = child.trend[subjectId] || 0;
+  const t = result && Math.sign(prev) === result ? prev + result : result;
+  const home = STEPS.indexOf(child.band);
+  const now = home + shiftOf(child, subjectId);
+  if (Math.abs(t) >= 2 && now + result >= 0 && now + result < STEPS.length) {
+    child.shift[subjectId] += result;
+    child.trend[subjectId] = 0;
+    return result;
+  }
+  child.trend[subjectId] = t;
+  return 0;
 }
 
 /* ---------- Screen 4: Well done! ---------- */
@@ -597,7 +741,13 @@ function showDone(childId, gameId, stars, message, lv = {}, before = 0) {
         : left > 0 && !chestOpenedToday(child)
           ? el('p', { class: 'note big-note' }, `🎁 ${left} more game${left > 1 ? 's' : ''} today to open the treasure chest!`)
           : null,
-      el('div', { class: 'row' },
+      prizePicker(child),
+      run ? el('div', { class: 'row' },
+        run.i + 1 < run.ids.length
+          ? el('button', { class: 'big-btn', onclick: () => nextInRun(childId) }, el('span', { class: 'btn-pic' }, '▶️'), `Next: ${gameTitle(run.ids[run.i + 1])}`)
+          : el('button', { class: 'big-btn', onclick: () => startRun(childId) }, el('span', { class: 'btn-pic' }, '▶️'), 'Play more'),
+        el('button', { class: 'big-btn secondary', onclick: () => { run = null; showGames(childId); } }, el('span', { class: 'btn-pic' }, '🏠'), 'Home'))
+      : el('div', { class: 'row' },
         el('button', { class: 'big-btn', onclick: () => playGame(childId, gameId) }, el('span', { class: 'btn-pic' }, '🔁'), 'Play again'),
         el('button', { class: 'big-btn secondary', onclick: () => showSubject(childId, subject.id) }, el('span', { class: 'btn-pic' }, '🎮'), 'More games'),
       ),
@@ -664,13 +814,21 @@ function showParent() {
       } }, child.photo ? 'Use emoji' : `Next emoji`);
       const name = el('input', { value: child.name, maxlength: 20, 'aria-label': 'Name' });
       name.addEventListener('input', () => { child.name = name.value.trim() || 'Child'; saveState(state); });
+      // Explorers is split in two: the 7-year-old starts a step harder than the 6-year-old.
+      const groups = [['little', 'Little Stars (age 3)'], ['explorer', 'Explorers (age 6)'], ['explorer+', 'Explorers (age 7)'], ['champion', 'Champions (age 9)']];
+      const current = child.band === 'explorer' && child.older ? 'explorer+' : child.band;
       const band = el('select', { 'aria-label': 'Age group' },
-        Object.entries(BANDS).map(([id, b]) => {
-          const o = el('option', { value: id }, `${b.name} (${b.ages})`);
-          if (id === child.band) o.selected = true;
+        groups.map(([id, label]) => {
+          const o = el('option', { value: id }, label);
+          if (id === current) o.selected = true;
           return o;
         }));
-      band.addEventListener('change', () => { child.band = band.value; saveState(state); showParent(); });
+      band.addEventListener('change', () => {
+        child.band = band.value.replace('+', '');
+        child.older = band.value === 'explorer+';
+        delete child.shift; delete child.trend; // levels start again for the new group
+        saveState(state); showParent();
+      });
       const maths = el('select', { 'aria-label': 'Maths level' },
         child.band === 'little' ? [el('option', { value: '1' }, 'Maths: Little Stars')] : Object.entries(MATHS_LEVELS).map(([id, label]) => {
           const o = el('option', { value: id }, `Maths now: ${label}`);
@@ -699,6 +857,7 @@ function showParent() {
     pinPanel(),
     voicePanel(),
     calmPanel(),
+    themePanel(),
     el('div', {},
       el('button', { class: 'big-btn secondary', onclick: () => {
         if (confirmReset()) { resetState(); state = loadState(); showParent(); }
@@ -750,6 +909,16 @@ function showProgress(childId) {
   // Each subject and game: last 4 weeks, this week, last week.
   const bar = p => el('div', { class: 'bar' }, el('span', { style: `width:${p ?? 0}%;background:${p == null ? '#cbd5e1' : p >= 85 ? 'var(--green)' : p >= 70 ? 'var(--gold)' : '#ef4444'}` }));
   const cell = (r, w) => { const p = pct(r, w); return p == null ? '–' : `${p}%`; };
+  // Traffic light: green = got it, yellow = getting there, red = needs help. Needs 10+ answers.
+  const light = (r, w) => {
+    const p = pct(r, w);
+    const [cls, word] = r + w < 10 ? ['grey', 'Too early'] : p >= 85 ? ['green', 'Got it'] : p >= 70 ? ['yellow', 'Getting there'] : ['red', 'Needs help'];
+    return el('td', {}, el('span', { class: `light ${cls}`, 'aria-hidden': 'true' }), word);
+  };
+  // Which version of the games each subject is giving this child right now (it moves by itself).
+  const levelNow = sub => child.band === 'little' || sub.id === 'woods' ? ''
+    : sub.id === 'maths' ? MATHS_LEVELS[mathsLevelOf(child)]
+    : stepBand(child, sub.id) === 'champion' ? 'Age 9 games' : 'Age 6–7 games';
   const rows = [];
   for (const sub of SUBJECTS) {
     const ids = sub.games.filter(g => !g.noStats).map(g => g.id);
@@ -758,19 +927,19 @@ function showProgress(childId) {
     if (!mp && !mr && !mw) continue;
     const tw2 = ids.map(id => thisWeek[id] || [0, 0]).reduce((t, x) => [t[0] + x[0], t[1] + x[1]], [0, 0]);
     const lw2 = ids.map(id => lastWeek[id] || [0, 0]).reduce((t, x) => [t[0] + x[0], t[1] + x[1]], [0, 0]);
-    rows.push(el('tr', { class: 'subject-row' }, el('td', {}, `${sub.emoji} ${sub.name}`), el('td', {}, String(mr + mw)),
+    rows.push(el('tr', { class: 'subject-row' }, el('td', {}, `${sub.emoji} ${sub.name}`, levelNow(sub) ? el('div', { class: 'note' }, `Now: ${levelNow(sub)}`) : null), light(mr, mw), el('td', {}, String(mr + mw)),
       el('td', {}, bar(pct(mr, mw)), cell(mr, mw)), el('td', {}, cell(...tw2)), el('td', {}, cell(...lw2))));
     for (const id of ids) {
       const [r, w, p] = month[id] || [0, 0, 0];
       if (!r && !w && !p) continue;
-      rows.push(el('tr', {}, el('td', { class: 'game-cell' }, gameName(id)), el('td', {}, String(r + w)),
+      rows.push(el('tr', {}, el('td', { class: 'game-cell' }, gameName(id)), light(r, w), el('td', {}, String(r + w)),
         el('td', {}, bar(pct(r, w)), cell(r, w)), el('td', {}, cell(...(thisWeek[id] || [0, 0]))), el('td', {}, cell(...(lastWeek[id] || [0, 0])))));
     }
   }
   const table = el('div', { class: 'parent-row report-box' },
     el('h2', {}, '📚 By subject and game (last 4 weeks)'),
     rows.length ? el('table', { class: 'report' },
-      el('thead', {}, el('tr', {}, ...['', 'Answers', 'Accuracy', 'This week', 'Last week'].map(h => el('th', {}, h)))),
+      el('thead', {}, el('tr', {}, ...['', 'Status', 'Answers', 'Accuracy', 'This week', 'Last week'].map(h => el('th', {}, h)))),
       el('tbody', {}, rows)) : el('p', { class: 'note' }, 'No games played yet.'));
 
   // Week by week, last 4 weeks.
@@ -832,6 +1001,20 @@ function overviewPanel() {
 }
 
 /* Calm mode: stops the bobbing, pulsing and wobbling for a child who finds it too much. */
+function themePanel() {
+  const sel = el('select', { 'aria-label': 'Ramadan and Eid theme' },
+    [['auto', 'Automatic (expected dates)'], ['ramadan', 'Ramadan on now'], ['eid', 'Eid on now'], ['off', 'Off']].map(([v, label]) => {
+      const o = el('option', { value: v }, label);
+      if (v === (state.theme || 'auto')) o.selected = true;
+      return o;
+    }));
+  sel.addEventListener('change', () => { state.theme = sel.value; saveState(state); applyTheme(); });
+  return el('div', { class: 'parent-row', style: 'flex-direction:column;align-items:stretch' },
+    el('strong', { style: 'font-size:1.4rem' }, '🌙 Ramadan and Eid theme'),
+    el('label', { style: 'display:flex;align-items:center;gap:.8rem;font-size:1.2rem' }, sel,
+      'Dresses up the home screen and adds the Ramadan & Eid game. Automatic dates can be a day out, so switch it by hand after the moon sighting.'));
+}
+
 function calmPanel() {
   const box = el('input', { type: 'checkbox', style: 'width:1.8rem;height:1.8rem' });
   box.checked = !!state.calm;

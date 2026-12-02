@@ -28,6 +28,7 @@ export const DUAS = [
 const GOAL = 3; // duas to learn in one round
 
 export default {
+  noRun: true, // opens on a menu, so Play leaves it out
   id: 'duas',
   noStats: true, // listen and learn, no wrong answers
   title: 'Dua Time',

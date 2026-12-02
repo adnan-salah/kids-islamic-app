@@ -110,6 +110,8 @@ const CORE = [
   'js/games/sounds.js',
   'js/games/sports.js',
   'js/games/stories.js',
+  'js/games/storytime.js',
+  'js/games/ramadan.js',
   'js/games/words.js',
   'js/games/world-quiz.js',
   'js/games/world.js',

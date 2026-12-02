@@ -29,6 +29,7 @@ export const PUZZLES = [
 const src = p => `img/puzzles/${p.id}.jpg`;
 
 export default {
+  noRun: true, // opens on a menu, so Play leaves it out
   id: 'jigsaw',
   noFit: true, // sizes itself; touches are measured on its own surface
   title: 'Jigsaw Fun',

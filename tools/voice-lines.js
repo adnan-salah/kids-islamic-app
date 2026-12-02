@@ -16,6 +16,15 @@ import { ABC, RHYMES } from '../js/games/sounds.js';
 import { LEVEL1, LEVEL2, LEVEL3 } from '../js/games/world.js';
 import { LETTERS as ABC_CAPS, SHAPE_LIST } from '../js/games/drawing.js';
 import { EXTRA_LINES } from './voice-lines-extra.js';
+import { BANKS } from '../js/core.js';
+import { SUBJECTS } from '../js/games/index.js';
+import { TALES } from '../js/games/storytime.js';
+import { LITTLE as RAMADAN_LITTLE, OLDER as RAMADAN_OLDER } from '../js/games/ramadan.js';
+import { EXPLORER_LINES } from '../js/games/sounds.js';
+import { aboutCountry } from '../js/games/globe-game.js';
+import { theName } from '../js/globe.js';
+import { FACTS, NO_CAPITAL_Q, NO_CONTINENT_Q } from '../data/geo-facts.js';
+import { COUNTRIES, CONTINENTS } from '../data/world.js';
 
 export function allLines() {
   const L = [];
@@ -112,6 +121,24 @@ export function allLines() {
 
   // New games and question banks (Nov 2026)
   add(...EXTRA_LINES);
+
+  // Dec 2026: every line built from a template, so nothing falls back to the tablet voice.
+  add('Tap Play, or pick a subject!', 'Sticker time! Tap to add stickers.', 'Pick a story to hear.');
+  SUBJECTS.forEach(s => add(s.name, s.games.map(g => g.title))); // said first for the youngest
+  BANKS.forEach(b => b.all().forEach(q => add(q.say || q.prompt || q.q, q.explain)));
+  TALES.forEach(t => add(t.pages.map(p => p[1]), t.questions.map(q => q.prompt), `You learned the story of ${t.title}!`));
+  add([...RAMADAN_LITTLE, ...RAMADAN_OLDER].map(q => q.say || q.prompt), 'MashaAllah! You know so much about Ramadan and Eid!');
+  add(EXPLORER_LINES);
+  const byCode = Object.fromEntries(COUNTRIES.map(c => [c.id, c]));
+  Object.keys(FACTS).filter(id => byCode[id]).forEach(id => {
+    const c = byCode[id], the = theName(c), cap = c.capital && !NO_CAPITAL_Q.includes(id);
+    add(!NO_CONTINENT_Q.includes(id) && `${c.name.replace(/^United/, 'The United')} is the red country. Which continent is it in?`, FACTS[id].fact,
+        cap && `What is the capital city of ${the}?`, cap && `${c.capital} is the capital of ${the}.`,
+        `Which is the flag of ${the}?`, `Find ${the}!`, cap && `Find the country whose capital is ${c.capital}!`);
+  });
+  COUNTRIES.forEach(c => add(aboutCountry(c), `That is ${theName(c)}.`));
+  add(Object.values(CONTINENTS).map(x => `It is in ${x}.`),
+      ['north', 'south', 'east', 'west', 'north-east', 'north-west', 'south-east', 'south-west', 'a little further'].map(d => `Go ${d}.`));
 
   return [...new Set(L)];
 }
