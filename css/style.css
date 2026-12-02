@@ -767,8 +767,9 @@ body[data-bg="geo"] { background-image: linear-gradient(#fff3, #fff8), url(../im
 .globe-zoom { position: absolute; right: -4.2rem; bottom: .5rem; display: flex; flex-direction: column; gap: .5rem; }
 .globe-zoom .icon-btn { width: 3.4rem; height: 3.4rem; font-size: 1.5rem; }
 .globe-layout { display: flex; gap: 1.2rem; align-items: center; justify-content: center; flex-wrap: wrap; }
+.globe-side { flex: 0 1 20rem; display: flex; flex-direction: column; align-items: center; gap: .6rem; }
 .globe-info {
-  flex: 0 1 20rem; min-height: 12rem; background: #fffffff0; border-radius: 26px; padding: 1rem 1.3rem;
+  align-self: stretch; min-height: 12rem; background: #fffffff0; border-radius: 26px; padding: 1rem 1.3rem;
   box-shadow: var(--shadow); text-align: center; font-size: 1.3rem;
 }
 .globe-info h2 { margin: .2rem 0; font-size: 2rem; color: var(--teal); }
@@ -1408,3 +1409,11 @@ body[data-theme="eid"] .subject-card { box-shadow: 0 0 0 3px #fbbf24, 0 8px 18px
 
 /* Who's playing, tablet upright: four children as two rows of two, not three and one left over. */
 @media (orientation: portrait) { .kasem-says.hero + .tile-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr); } }
+
+/* Globe explore: the country card stays compact so it and "I'm done" fit beside (or under) the globe. */
+.stage:has(.globe-side) .flag-big { font-size: clamp(2.6rem, 6.5vh, 5rem); line-height: 1; }
+.stage:has(.globe-side) .globe-info { min-height: 0; padding: .7rem 1rem; font-size: 1.15rem; }
+.stage:has(.globe-side) .globe-info h2 { font-size: 1.7rem; }
+.stage:has(.globe-side) .globe-info p { margin: .2rem 0; }
+@media (orientation: landscape) { .globe-side { flex-basis: 24rem; } }
+@media (orientation: portrait) { .globe-side { flex-basis: 100%; } .globe-side .globe-info { max-width: 34rem; } .stage:has(.globe-side) .globe-wrap { width: min(620px, 70vw, 30vh); } }

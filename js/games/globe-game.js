@@ -81,12 +81,12 @@ export default {
         el('div', { class: 'prompt' },
           el('button', { class: 'icon-btn', 'aria-label': 'Say it again', onclick: () => speak('Spin the globe and tap a country.') }, '🔊'),
           el('p', {}, 'Spin the globe and tap a country.'), count),
-        el('div', { class: 'globe-layout' }, globe.el, info),
-        el('div', { class: 'row center' },
+        // The done button sits under the facts, so it never drops below the screen when a long fact shows.
+        el('div', { class: 'globe-layout' }, globe.el, el('div', { class: 'globe-side' }, info,
           el('button', { class: 'big-btn', onclick: () => {
             const stars = newOnes >= 5 ? 3 : newOnes >= 2 ? 2 : 1;
             ctx.finish(stars, newOnes ? `You found ${newOnes} new ${newOnes === 1 ? 'country' : 'countries'}!` : 'Great exploring!');
-          } }, '✅ I’m done')));
+          } }, '✅ I’m done'))));
       speak('Spin the globe and tap a country.');
 
       function onTap(c) {
