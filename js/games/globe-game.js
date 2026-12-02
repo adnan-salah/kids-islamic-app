@@ -32,7 +32,9 @@ export function aboutCountry(c) {
   const f = FACTS[c.id];
   // One line per country, so it can be a single recorded clip.
   if (f) return `${c.name}. The capital city is ${c.capital.replace(/\.$/, '')}. ${f.fact}`;
-  return [`${c.name}.`, c.capital ? `The capital city is ${c.capital}.` : null, CONTINENTS[c.cont] ? `It is in ${CONTINENTS[c.cont]}.` : null];
+  // Disputed or shared capitals are left out, as in the quizzes.
+  const cap = c.capital && !NO_CAPITAL_Q.includes(c.id);
+  return [`${c.name}.`, cap ? `The capital city is ${c.capital}.` : null, CONTINENTS[c.cont] ? `It is in ${CONTINENTS[c.cont]}.` : null];
 }
 
 export default {
@@ -98,7 +100,7 @@ export default {
           el('div', { class: 'flag-big' }, c.flag),
           el('h2', {}, c.name),
           isNew ? el('p', { class: 'new-badge' }, '✨ New country!') : null,
-          band !== 'little' && c.capital ? el('p', {}, `🏙️ Capital: ${c.capital}`) : null,
+          band !== 'little' && c.capital && (f || !NO_CAPITAL_Q.includes(c.id)) ? el('p', {}, `🏙️ Capital: ${c.capital}`) : null,
           CONTINENTS[c.cont] ? el('p', {}, `🧭 Continent: ${CONTINENTS[c.cont]}`) : null,
           f ? el('p', { class: 'fact' }, `${f.pic} ${f.fact}`) : null].filter(Boolean));
         speak(aboutCountry(c));
