@@ -1093,6 +1093,7 @@ body[data-bg="geo"] { background-image: linear-gradient(#fff3, #fff8), url(../im
   .subject-grid:has(.subject-card:nth-child(9)) { grid-template-columns: repeat(5, 1fr); gap: .8rem; }
   .subject-grid:has(.subject-card:nth-child(9)) .label { font-size: 1.2rem; }
   .subject-grid:has(.subject-card:nth-child(9)) .s-woods { grid-column: span 2; } /* fills the tenth space, and the new game stands out */
+  .subject-grid:has(.subject-card:nth-child(10)) .s-woods { grid-column: auto; } /* ten cards fill two rows of five */
   body:has(.subject-grid) .kasem-says .kasem { width: 5.5rem; }
   /* Five or six games: two rows of three, sized to the screen. */
   .tile-grid:has(> :nth-child(5)) { grid-template-columns: repeat(3, 1fr); gap: 1rem; }

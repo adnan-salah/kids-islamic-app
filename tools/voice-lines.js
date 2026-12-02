@@ -16,6 +16,8 @@ import { ABC, RHYMES } from '../js/games/sounds.js';
 import { LEVEL1, LEVEL2, LEVEL3 } from '../js/games/world.js';
 import { LETTERS as ABC_CAPS, SHAPE_LIST } from '../js/games/drawing.js';
 import { EXTRA_LINES } from './voice-lines-extra.js';
+import { EXPLORER as RIDDLES_E, CHAMPION as RIDDLES_C } from '../js/games/riddle-bank.js';
+import { TEASER_LINES } from '../js/games/teaser-bank.js';
 import { BANKS } from '../js/core.js';
 import { SUBJECTS } from '../js/games/index.js';
 import { TALES } from '../js/games/storytime.js';
@@ -129,6 +131,8 @@ export function allLines() {
   TALES.forEach(t => add(t.pages.map(p => p[1]), t.questions.map(q => q.prompt), `You learned the story of ${t.title}!`));
   add([...RAMADAN_LITTLE, ...RAMADAN_OLDER].map(q => q.say || q.prompt), 'MashaAllah! You know so much about Ramadan and Eid!');
   add(EXPLORER_LINES);
+  // Riddles and Brain Teasers (Dec 2026)
+  add([...RIDDLES_E, ...RIDDLES_C].map(r => r.q), 'What a clever riddle solver!', TEASER_LINES);
   const byCode = Object.fromEntries(COUNTRIES.map(c => [c.id, c]));
   Object.keys(FACTS).filter(id => byCode[id]).forEach(id => {
     const c = byCode[id], the = theName(c), cap = c.capital && !NO_CAPITAL_Q.includes(id);

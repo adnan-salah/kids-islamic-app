@@ -40,11 +40,15 @@ import lunchbox from './lunchbox.js';
 import shop from './shop.js';
 import storytime from './storytime.js';
 import ramadan from './ramadan.js';
+import riddles from './riddles.js';
+import teasers from './teasers.js';
 
 // The My games screen shows one section per subject, in this order.
 export const SUBJECTS = [
   // bg: borrows another subject's background picture until Willow Woods has its own art.
   { id: 'woods', name: 'Salahs’ Smartspace', emoji: '🌳', sub: '6 friends to help', games: [woods] },
+  // Not for the youngest (both games are explorer and champion only), so her screen stays at nine cards.
+  { id: 'brain', name: 'Brain games', emoji: '🦉', bg: 'fun', games: [riddles, teasers] },
   { id: 'english', name: 'English', emoji: '📚', games: [sounds, words, grammar, storytime] },
   { id: 'maths', name: 'Maths', emoji: '🔢', games: [maths, sports, clock] },
   { id: 'geo', name: 'Geography', emoji: '🌍', games: [globe, flags, worldQuiz] },
