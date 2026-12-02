@@ -194,7 +194,7 @@ export const MATHS_LEVELS = { 2: 'Year 2-3', 3: 'Year 3-4', 4: 'Year 4-5', 5: 'Y
 export function mathsLevelOf(child) {
   if (child.band === 'little') return 1;
   if (!child.mathsLevel) {
-    child.mathsLevel = child.maths === 'champion' ? 5 : child.maths === 'harder' ? 3 : child.band === 'champion' ? 4 : 2;
+    child.mathsLevel = child.maths === 'champion' ? 5 : child.maths === 'harder' ? 3 : child.band === 'champion' ? 4 : child.older ? 3 : 2;
     delete child.maths;
   }
   return child.mathsLevel;

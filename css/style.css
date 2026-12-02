@@ -1350,3 +1350,8 @@ body.calm :is(.br-scene .glow, .br-tray .glow, .br-go.glow, .br-piece.held) { an
 .br-animals img, .br-goal img { height: 1.7em; vertical-align: bottom; }
 .br-goal img { height: 1.3em; }
 .br-animals img[alt="bear"] { height: 2.1em; } /* Bear has to look heavy */
+
+/* Little band: answers rest while the question is read out (quiz.js). */
+.options[data-listening] .option { opacity: .6; transition: opacity .3s; }
+.light { display: inline-block; width: .9em; height: .9em; border-radius: 50%; margin-right: .4em; vertical-align: -.1em; background: #cbd5e1; }
+.light.green { background: #16a34a; } .light.yellow { background: #eab308; } .light.red { background: #dc2626; }

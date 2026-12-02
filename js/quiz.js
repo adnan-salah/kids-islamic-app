@@ -53,10 +53,15 @@ export function runQuiz(root, questions, onDone, { shuffleOptions = true } = {})
       box,
       dots,
     ].filter(Boolean));
-    speak(voice);
+    // The youngest tap straight away and cut the question off, so her
+    // answers wake up once it has been read out (or after 6 s at most).
+    if (little) {
+      box.dataset.listening = '1';
+      Promise.race([speak(voice), new Promise(r => setTimeout(r, 6000))]).then(() => delete box.dataset.listening);
+    } else speak(voice);
 
     function answer(label, btn) {
-      if (box.dataset.locked) return;
+      if (box.dataset.locked || box.dataset.listening) return;
       if (label === q.answer) {
         box.dataset.locked = '1';
         sfx.right();

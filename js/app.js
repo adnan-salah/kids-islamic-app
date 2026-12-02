@@ -4,9 +4,9 @@
             plus My levels (levels, tiers, real rewards), the treasure chest, and a Parent area
             behind a hold-and-PIN lock.
    ========================================================= */
-import { BANDS, loadState, saveState, resetState, speak, stopSpeech, sayFirst, usePraise, sfx, el, pick, toast, englishVoices, voiceSettings, setVoice, NATURAL, askGrownUp, hasPin, setPin, clearPin, pinPad } from './core.js';
+import { loadState, saveState, resetState, speak, stopSpeech, sayFirst, usePraise, sfx, el, pick, toast, englishVoices, voiceSettings, setVoice, NATURAL, askGrownUp, hasPin, setPin, clearPin, pinPad } from './core.js';
 import { GAMES, SUBJECTS } from './games/index.js';
-import { WOODS_BANDS, woodsBand } from './games/woods/bands.js';
+import { WOODS_BANDS, woodsBand, ageFrom } from './games/woods/bands.js';
 import { kasem, kasemSays, buddy, confetti, recordPlay, streakOf, gamesToday, chestReady, chestOpenedToday, openChest, GAMES_FOR_CHEST, CHEST_STARS, TREASURES } from './fun.js';
 import { mathsLevelOf, MATHS_LEVELS } from './games/maths.js';
 import { trackGame, totals, daysAgo, today, missedSince } from './stats.js';
@@ -25,6 +25,8 @@ function migrate() {
     for (const rec of Object.values(c.played || {})) rec.total ??= rec.best * rec.times;
     c.tierSeen ??= tierOf(levelOf(c.stars));
     c.rewardsEarned ??= [];
+    // An Explorer with a birth month of 7+ years is the older Explorer (parent area can change it).
+    if (c.band === 'explorer' && c.older === undefined && ageFrom(c.birth) !== null) c.older = ageFrom(c.birth) >= 7;
   }
   saveState(state);
 }
@@ -419,6 +421,7 @@ function playGame(childId, gameId) {
         if (finished) return;
         finished = true;
         trackGame(null);
+        if (adapts(child, subject, game)) { adaptLevel(child, subject.id, -1); saveState(state); }
         showLost(childId, gameId);
       } }
     : null;
@@ -440,7 +443,7 @@ function playGame(childId, gameId) {
   game.start({
     root,
     child,
-    band: mathsBand(child, subject, gameId),
+    band: playBand(child, subject, game),
     harder: subject.id === 'maths' && child.band !== 'little' && mathsLevelOf(child) === 3,
     finish(stars, message) {
       if (finished) return; // child left the game early
@@ -455,6 +458,7 @@ function playGame(childId, gameId) {
       rec.times += 1;
       rec.total = (rec.total || 0) + stars;
       const lv = checkLevels(child, before);
+      if (adapts(child, subject, game)) adaptLevel(child, subject.id, stars === 3 ? 1 : 0);
       child.played[gameId] = rec;
       recordPlay(child);
       saveState(state);
@@ -558,6 +562,38 @@ function showLost(childId, gameId) {
 function mathsBand(child, subject, gameId) {
   if (subject.id === 'maths' && child.band !== 'little' && gameId !== 'maths') return mathsLevelOf(child) >= 4 ? 'champion' : 'explorer';
   return child.band;
+}
+
+/* Every other subject moves each older child between the Explorer and
+   Champion versions of its games by itself: 2 perfect games in a row
+   (no mistakes) = up, 2 lost games in a row = down. child.shift[subject]
+   is 0 (own age group) or +1 / -1. An older Explorer (the 7-year-old)
+   starts one up. Changing the age group in the parent area resets it. */
+const STEPS = ['explorer', 'champion'];
+const adapts = (child, subject, game) =>
+  subject.id !== 'maths' && subject.id !== 'woods' && child.band !== 'little' && !game.noLives && !game.noStats;
+function shiftOf(child, subjectId) {
+  child.shift ??= {};
+  return (child.shift[subjectId] ??= child.band === 'explorer' && child.older ? 1 : 0);
+}
+const stepBand = (child, subjectId) =>
+  STEPS[Math.max(0, Math.min(STEPS.length - 1, STEPS.indexOf(child.band) + shiftOf(child, subjectId)))];
+const playBand = (child, subject, game) =>
+  adapts(child, subject, game) ? stepBand(child, subject.id) : mathsBand(child, subject, game.id);
+/* result: +1 perfect game, -1 lost game, 0 anything else (breaks a run). */
+function adaptLevel(child, subjectId, result) {
+  child.trend ??= {};
+  const prev = child.trend[subjectId] || 0;
+  const t = result && Math.sign(prev) === result ? prev + result : result;
+  const home = STEPS.indexOf(child.band);
+  const now = home + shiftOf(child, subjectId);
+  if (Math.abs(t) >= 2 && now + result >= 0 && now + result < STEPS.length) {
+    child.shift[subjectId] += result;
+    child.trend[subjectId] = 0;
+    return result;
+  }
+  child.trend[subjectId] = t;
+  return 0;
 }
 
 /* ---------- Screen 4: Well done! ---------- */
@@ -664,13 +700,21 @@ function showParent() {
       } }, child.photo ? 'Use emoji' : `Next emoji`);
       const name = el('input', { value: child.name, maxlength: 20, 'aria-label': 'Name' });
       name.addEventListener('input', () => { child.name = name.value.trim() || 'Child'; saveState(state); });
+      // Explorers is split in two: the 7-year-old starts a step harder than the 6-year-old.
+      const groups = [['little', 'Little Stars (age 3)'], ['explorer', 'Explorers (age 6)'], ['explorer+', 'Explorers (age 7)'], ['champion', 'Champions (age 9)']];
+      const current = child.band === 'explorer' && child.older ? 'explorer+' : child.band;
       const band = el('select', { 'aria-label': 'Age group' },
-        Object.entries(BANDS).map(([id, b]) => {
-          const o = el('option', { value: id }, `${b.name} (${b.ages})`);
-          if (id === child.band) o.selected = true;
+        groups.map(([id, label]) => {
+          const o = el('option', { value: id }, label);
+          if (id === current) o.selected = true;
           return o;
         }));
-      band.addEventListener('change', () => { child.band = band.value; saveState(state); showParent(); });
+      band.addEventListener('change', () => {
+        child.band = band.value.replace('+', '');
+        child.older = band.value === 'explorer+';
+        delete child.shift; delete child.trend; // levels start again for the new group
+        saveState(state); showParent();
+      });
       const maths = el('select', { 'aria-label': 'Maths level' },
         child.band === 'little' ? [el('option', { value: '1' }, 'Maths: Little Stars')] : Object.entries(MATHS_LEVELS).map(([id, label]) => {
           const o = el('option', { value: id }, `Maths now: ${label}`);
@@ -750,6 +794,16 @@ function showProgress(childId) {
   // Each subject and game: last 4 weeks, this week, last week.
   const bar = p => el('div', { class: 'bar' }, el('span', { style: `width:${p ?? 0}%;background:${p == null ? '#cbd5e1' : p >= 85 ? 'var(--green)' : p >= 70 ? 'var(--gold)' : '#ef4444'}` }));
   const cell = (r, w) => { const p = pct(r, w); return p == null ? '–' : `${p}%`; };
+  // Traffic light: green = got it, yellow = getting there, red = needs help. Needs 10+ answers.
+  const light = (r, w) => {
+    const p = pct(r, w);
+    const [cls, word] = r + w < 10 ? ['grey', 'Too early'] : p >= 85 ? ['green', 'Got it'] : p >= 70 ? ['yellow', 'Getting there'] : ['red', 'Needs help'];
+    return el('td', {}, el('span', { class: `light ${cls}`, 'aria-hidden': 'true' }), word);
+  };
+  // Which version of the games each subject is giving this child right now (it moves by itself).
+  const levelNow = sub => child.band === 'little' || sub.id === 'woods' ? ''
+    : sub.id === 'maths' ? MATHS_LEVELS[mathsLevelOf(child)]
+    : stepBand(child, sub.id) === 'champion' ? 'Age 9 games' : 'Age 6–7 games';
   const rows = [];
   for (const sub of SUBJECTS) {
     const ids = sub.games.filter(g => !g.noStats).map(g => g.id);
@@ -758,19 +812,19 @@ function showProgress(childId) {
     if (!mp && !mr && !mw) continue;
     const tw2 = ids.map(id => thisWeek[id] || [0, 0]).reduce((t, x) => [t[0] + x[0], t[1] + x[1]], [0, 0]);
     const lw2 = ids.map(id => lastWeek[id] || [0, 0]).reduce((t, x) => [t[0] + x[0], t[1] + x[1]], [0, 0]);
-    rows.push(el('tr', { class: 'subject-row' }, el('td', {}, `${sub.emoji} ${sub.name}`), el('td', {}, String(mr + mw)),
+    rows.push(el('tr', { class: 'subject-row' }, el('td', {}, `${sub.emoji} ${sub.name}`, levelNow(sub) ? el('div', { class: 'note' }, `Now: ${levelNow(sub)}`) : null), light(mr, mw), el('td', {}, String(mr + mw)),
       el('td', {}, bar(pct(mr, mw)), cell(mr, mw)), el('td', {}, cell(...tw2)), el('td', {}, cell(...lw2))));
     for (const id of ids) {
       const [r, w, p] = month[id] || [0, 0, 0];
       if (!r && !w && !p) continue;
-      rows.push(el('tr', {}, el('td', { class: 'game-cell' }, gameName(id)), el('td', {}, String(r + w)),
+      rows.push(el('tr', {}, el('td', { class: 'game-cell' }, gameName(id)), light(r, w), el('td', {}, String(r + w)),
         el('td', {}, bar(pct(r, w)), cell(r, w)), el('td', {}, cell(...(thisWeek[id] || [0, 0]))), el('td', {}, cell(...(lastWeek[id] || [0, 0])))));
     }
   }
   const table = el('div', { class: 'parent-row report-box' },
     el('h2', {}, '📚 By subject and game (last 4 weeks)'),
     rows.length ? el('table', { class: 'report' },
-      el('thead', {}, el('tr', {}, ...['', 'Answers', 'Accuracy', 'This week', 'Last week'].map(h => el('th', {}, h)))),
+      el('thead', {}, el('tr', {}, ...['', 'Status', 'Answers', 'Accuracy', 'This week', 'Last week'].map(h => el('th', {}, h)))),
       el('tbody', {}, rows)) : el('p', { class: 'note' }, 'No games played yet.'));
 
   // Week by week, last 4 weeks.
