@@ -1166,7 +1166,7 @@ body[data-band="little"] .kp-btn { min-width: 5rem; justify-content: center; }
 body[data-band="little"] .kp-emoji { font-size: 2.6rem; }
 /* Titles only fit beside Noor and Play on very wide screens; otherwise the two games show as big picture buttons. */
 @media (max-width: 1499px) { .kp-title, .kp-label { display: none; } .kp-btn { min-width: 4.2rem; justify-content: center; } }
-.home-row .bubble { white-space: nowrap; }
+@media (orientation: landscape) { .home-row .bubble { white-space: nowrap; } }
 .overview-row { cursor: pointer; }
 .overview-row:active { background: var(--teal-light); }
 
@@ -1283,6 +1283,8 @@ body[data-band="little"] .done-screen:has(.chest-btn) .row .big-btn .btn-pic { f
 @media (prefers-reduced-motion: reduce) { .woods-need { animation: none !important; } }
 body.calm .woods-need { animation: none !important; }
 @media (orientation: portrait) { .subject-grid:has(.subject-card:nth-child(9)) { grid-template-columns: repeat(3, 1fr); } }
+/* Ten subjects upright: Smartspace across the top, then three rows of three, so none is left on its own. */
+@media (orientation: portrait) and (min-width: 601px) { .subject-grid:has(.subject-card:nth-child(10)) .s-woods { grid-column: 1 / -1; } }
 
 .woods-stars { display: block; font-size: .9rem; letter-spacing: .1rem; }
 
