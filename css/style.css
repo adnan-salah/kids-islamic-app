@@ -1173,7 +1173,7 @@ body[data-band="little"] .kp-emoji { font-size: 2.6rem; }
 
 /* ---------- Rest of the review ---------- */
 /* "New" labels sit still, so the one thing that should pulse (a ready treasure chest) stands out. */
-button.chip { cursor: pointer; }
+button.chip { cursor: pointer; min-height: 3rem; } /* big enough for small fingers on an upright tablet too */
 
 /* Pop-up messages sit between the game title and the hearts, never on top of either. */
 .toast.low { left: 50%; top: 5.6rem; max-width: 80vw; }
