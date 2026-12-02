@@ -20,6 +20,7 @@ Every 10 stars unlocks a sticker in the child's sticker book (tap the star count
 ## Sources
 - Quran text: [quran-json](https://github.com/risan/quran-json) 3.1.2 (CC-BY-4.0): Uthmani text from The Noble Qur'an Encyclopedia, transliteration from Tanzil.net. Stored in `data/quran.js`, never typed by hand.
 - Recitation: Sheikh Mishary Rashid Alafasy, streamed per ayah from everyayah.com (needs internet).
+- Globe pictures (`img/globe/`): NASA Visible Earth "Blue Marble" (public domain) with Natural Earth borders (public domain), made by `tools/build-globe.py`.
 - Arabic font: Amiri Quran (SIL Open Font License), in `fonts/`.
 - Duas and stories: please have a parent or teacher check the wording before children use them.
 
