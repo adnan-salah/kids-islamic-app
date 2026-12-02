@@ -12,6 +12,7 @@
    Questions come from a fixed bank, so each has a recorded voice clip.
    ========================================================= */
 import { el, speak, sfx, toast, wiggle, shuffle, pick, bank, PRAISE } from '../core.js';
+import { freshPick } from '../fresh.js';
 
 const rand = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
 const RACE_STEPS = 8;     // right answers needed to finish the race
@@ -99,8 +100,14 @@ export default {
       speak('Pick a game: race or penalties.');
     }
 
+    // Each game deals from a fresh pile, so no sum comes up twice and unseen ones come first.
+    let pile = [], pileLevel = null;
     const make = () => {
-      const item = level === 'turbo' ? turbo() : normal();
+      if (!pile.length || pileLevel !== level) {
+        pileLevel = level;
+        pile = (level === 'turbo' ? turbo : normal).some(15, (l, n) => freshPick(ctx.child, `sports-${level}`, l, n));
+      }
+      const item = pile.shift();
       return { ...item, options: choices(item.answer, item.spread || 3, 0) };
     };
 

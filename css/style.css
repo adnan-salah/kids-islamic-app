@@ -1164,7 +1164,9 @@ body.calm .option.hint { outline: 5px solid var(--gold); outline-offset: 3px; }
 body[data-band="little"] .kp-title, body[data-band="little"] .kp-label { display: none; }
 body[data-band="little"] .kp-btn { min-width: 5rem; justify-content: center; }
 body[data-band="little"] .kp-emoji { font-size: 2.6rem; }
-@media (max-width: 999px) { .kp-title, .kp-label { display: none; } .kp-btn { min-width: 4.2rem; justify-content: center; } }
+/* Titles only fit beside Noor and Play on very wide screens; otherwise the two games show as big picture buttons. */
+@media (max-width: 1499px) { .kp-title, .kp-label { display: none; } .kp-btn { min-width: 4.2rem; justify-content: center; } }
+.home-row .bubble { white-space: nowrap; }
 .overview-row { cursor: pointer; }
 .overview-row:active { background: var(--teal-light); }
 

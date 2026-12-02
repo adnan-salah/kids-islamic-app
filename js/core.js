@@ -320,9 +320,11 @@ export function bank(make, n, seed) {
     return items;
   };
   const draw = () => {
-    const x = pick(all());
-    return { ...x, ...(x.options && { options: shuffle(x.options) }), ...(x.picNode && { picNode: x.picNode.cloneNode(true) }) };
+    return prep(pick(all()));
   };
+  /* n different items; pickFrom(list, n) can be freshPick so a child gets unseen ones first. */
+  const prep = x => ({ ...x, ...(x.options && { options: shuffle(x.options) }), ...(x.picNode && { picNode: x.picNode.cloneNode(true) }) });
+  draw.some = (n, pickFrom = (l, k) => shuffle(l).slice(0, k)) => pickFrom(all(), n).map(prep);
   draw.all = all;
   BANKS.push(draw);
   return draw;

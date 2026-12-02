@@ -25,6 +25,8 @@ migrate();
 const SEASONS = [ // [theme, first day, last day]
   ['ramadan', '2027-02-08', '2027-03-09'], ['eid', '2027-03-10', '2027-03-12'], ['eid', '2027-05-16', '2027-05-18'],
   ['ramadan', '2028-01-28', '2028-02-25'], ['eid', '2028-02-26', '2028-02-28'], ['eid', '2028-05-05', '2028-05-07'],
+  ['ramadan', '2029-01-16', '2029-02-13'], ['eid', '2029-02-14', '2029-02-16'], ['eid', '2029-04-24', '2029-04-26'],
+  ['ramadan', '2030-01-05', '2030-02-03'], ['eid', '2030-02-04', '2030-02-06'], ['eid', '2030-04-13', '2030-04-15'],
 ];
 function themeNow() {
   const chosen = state.theme || 'auto';
@@ -442,10 +444,15 @@ function showReward(childId) {
           r.givenDate = new Date().toLocaleDateString('en-CA');
           saveState(state);
           toast('Reward given ✅', 2000);
-          pendingRewards(child).length ? showReward(childId) : showGames(childId);
+          pendingRewards(child).length ? showReward(childId) : goOn(childId);
         }) }, '✅ Grown-up: reward given'),
-        el('button', { class: 'big-btn secondary', onclick: () => showGames(childId) }, 'Later'))));
+        el('button', { class: 'big-btn secondary', onclick: () => goOn(childId) }, 'Later'))));
   speak([`Amazing! You reached the ${info.name} level!`, 'You earned a real reward!', 'Show this to Mum or Dad!']);
+}
+
+/* After the chest or a reward: carry on with a Play run if one is going, else home. */
+function goOn(childId) {
+  run && run.i + 1 < run.ids.length ? nextInRun(childId) : showGames(childId);
 }
 
 /* ---------- Treasure chest ---------- */
@@ -480,7 +487,7 @@ function showChest(childId) {
       el('div', { class: 'chest-row' }, kasem('cheer', 'bob big-kasem'), chest),
       msg,
       el('div', { class: 'row after-chest', hidden: true },
-        el('button', { class: 'big-btn', onclick: () => showGames(childId) }, 'More games'),
+        el('button', { class: 'big-btn', onclick: () => goOn(childId) }, run && run.i + 1 < run.ids.length ? '▶️ Next game' : 'More games'),
         el('button', { class: 'big-btn secondary', onclick: () => showLevels(childId) }, '🏆 My levels'))));
   speak('Tap the treasure chest to open it!');
 }

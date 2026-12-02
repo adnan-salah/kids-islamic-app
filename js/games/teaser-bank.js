@@ -130,7 +130,15 @@ function oddQ(band) {
     const g = pick(NUM_GROUPS[band]);
     const ins = [], outs = [];
     for (let n = 2; n <= g.max; n++) (g.is(n) ? ins : outs).push(n);
-    const three = shuffle(ins).slice(0, 3), odd = pick(outs.filter(n => n > Math.min(...three) / 2));
+    // Odd and even never mixed (10, 15, 30, 44 would have two answers), unless odd/even is the group itself.
+    let three, odd;
+    for (let t = 0; t < 30; t++) {
+      three = shuffle(ins).slice(0, 3);
+      const p = three[0] % 2, same = three.every(n => n % 2 === p);
+      const fits = outs.filter(n => n > Math.min(...three) / 2 && (!same || n % 2 === p));
+      odd = pick(fits.length ? fits : outs.filter(n => n > Math.min(...three) / 2));
+      if (same && odd % 2 === p) break;
+    }
     return { prompt: `Which is the odd one out?  ${shuffle([...three, odd]).join(', ')}`, say: SAY.odd, options: [odd, ...three].map(String), answer: String(odd), explain: oddWhy(g.name) };
   }
   const ok = Object.entries(GROUPS).filter(([, g]) => champ || !g.champ);
@@ -157,7 +165,7 @@ export const PAIRS = {
     plurals: [['mouse', 'mice'], ['child', 'children'], ['foot', 'feet'], ['tooth', 'teeth'], ['man', 'men'], ['goose', 'geese'], ['leaf', 'leaves'], ['wolf', 'wolves'], ['knife', 'knives'], ['person', 'people'], ['cactus', 'cacti']],
     capitals: [['France', 'Paris'], ['Japan', 'Tokyo'], ['Egypt', 'Cairo'], ['Italy', 'Rome'], ['Turkey', 'Ankara'], ['Canada', 'Ottawa'], ['Australia', 'Canberra'], ['Malaysia', 'Kuala Lumpur'], ['Spain', 'Madrid'], ['Kenya', 'Nairobi'], ['Saudi Arabia', 'Riyadh'], ['Indonesia', 'Jakarta'], ['Pakistan', 'Islamabad']],
     'animal groups': [['lion', 'pride'], ['wolf', 'pack'], ['fish', 'school'], ['bird', 'flock'], ['cow', 'herd'], ['bee', 'swarm'], ['ant', 'colony']],
-    synonyms: [['big', 'large'], ['quick', 'fast'], ['begin', 'start'], ['shut', 'close'], ['glad', 'happy'], ['tiny', 'little'], ['silent', 'quiet'], ['brave', 'bold'], ['finish', 'end'], ['huge', 'enormous']],
+    synonyms: [['big', 'large'], ['quick', 'fast'], ['begin', 'start'], ['shut', 'close'], ['glad', 'happy'], ['tiny', 'little'], ['silent', 'quiet'], ['brave', 'bold'], ['finish', 'end']],
     opposites: [['ancient', 'modern'], ['generous', 'selfish'], ['expand', 'shrink'], ['victory', 'defeat'], ['include', 'exclude'], ['arrive', 'depart'], ['permanent', 'temporary'], ['shallow', 'deep'], ['rough', 'smooth'], ['brave', 'cowardly'], ['accept', 'refuse']],
     'baby animals': [['swan', 'cygnet'], ['goose', 'gosling'], ['deer', 'fawn'], ['owl', 'owlet'], ['eagle', 'eaglet'], ['kangaroo', 'joey'], ['horse', 'foal'], ['frog', 'tadpole']],
     'countries and continents': [['Kenya', 'Africa'], ['Japan', 'Asia'], ['France', 'Europe'], ['Brazil', 'South America'], ['Canada', 'North America'], ['Fiji', 'Oceania']],
@@ -178,7 +186,7 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 export const JUMBLE = {
   explorer: ['plant', 'beach', 'horse', 'tiger', 'apple', 'bread', 'cloud', 'chair', 'green', 'house', 'snake', 'train', 'water', 'zebra', 'mouse', 'smile', 'light', 'sheep', 'table', 'river',
     'ocean', 'camel', 'eagle', 'lemon', 'mango', 'robot', 'shark', 'storm', 'sugar', 'tooth', 'whale', 'world', 'dream', 'ruler', 'clock', 'earth', 'fruit', 'money', 'night', 'queen',
-    'stone', 'sweet', 'truck', 'bench', 'brick', 'candy', 'grass', 'heart', 'juice', 'knife', 'paint', 'pizza', 'skirt', 'spoon', 'teeth', 'tower', 'wheel', 'shell', 'globe', 'turtle'],
+    'stone', 'sweet', 'truck', 'bench', 'brick', 'candy', 'grass', 'juice', 'knife', 'paint', 'pizza', 'skirt', 'spoon', 'teeth', 'tower', 'wheel', 'shell', 'globe', 'turtle'],
   champion: ['planet', 'rainbow', 'giraffe', 'holiday', 'library', 'mountain', 'kitchen', 'dolphin', 'penguin', 'volcano', 'picture', 'captain', 'chicken', 'journey', 'science', 'history',
     'alphabet', 'elephant', 'umbrella', 'sandwich', 'lantern', 'crescent', 'compass', 'diamond', 'island', 'thunder', 'blanket', 'brother', 'pyramid', 'desert', 'kangaroo', 'teacher',
     'garden', 'rocket', 'triangle', 'hospital', 'football', 'cricket', 'treasure', 'question', 'computer', 'birthday', 'dinosaur', 'adventure', 'fraction', 'grateful', 'patience', 'honesty',
@@ -190,8 +198,9 @@ function jumbleQ(band) {
   const word = pick(list);
   let mixed;
   do mixed = shuffle([...word]).join(''); while (mixed === word);
-  const same = list.filter(w => w !== word && w.length === word.length);
-  const wrong = shuffle(same.length >= 3 ? same : list.filter(w => w !== word)).slice(0, 3);
+  const key = w => [...w].sort().join('');
+  const same = list.filter(w => w.length === word.length && key(w) !== key(word)); // never another word made of the same letters
+  const wrong = shuffle(same.length >= 3 ? same : list.filter(w => key(w) !== key(word))).slice(0, 3);
   return { prompt: `Unscramble:  ${mixed.toUpperCase().split('').join(' ')}`, say: SAY.jumble, options: [word, ...wrong], answer: word };
 }
 
