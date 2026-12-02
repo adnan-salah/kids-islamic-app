@@ -1,5 +1,5 @@
 /* =========================================================
-   Game: Kasem's Catch
+   Game: Noor's Catch
    A fast moving game. Things fall from the sky; slide Kasem
    left and right to catch the right ones in his basket.
    Bands:
@@ -61,7 +61,7 @@ function makeRule(band) {
 export default {
   id: 'catch',
   noFit: true, // sizes itself; touches are measured on its own surface
-  title: 'Kasem’s Catch',
+  title: 'Noor’s Catch',
   emoji: '🧺',
   bands: ['little', 'explorer', 'champion'],
   noBuddy: true, // Kasem is already in the game
@@ -80,10 +80,10 @@ export default {
     showCount();
     root.replaceChildren(
       el('div', { class: 'prompt' },
-        el('button', { class: 'icon-btn', 'aria-label': 'Say it again', onclick: () => speak([rule.text, 'Slide Kasem left and right.']) }, '🔊'),
+        el('button', { class: 'icon-btn', 'aria-label': 'Say it again', onclick: () => speak([rule.text, 'Slide Noor left and right.']) }, '🔊'),
         el('p', {}, rule.text), count),
       field);
-    speak([rule.text, 'Slide Kasem left and right.']);
+    speak([rule.text, 'Slide Noor left and right.']);
 
     // Kasem follows your finger anywhere in the field.
     let kx = 0;

@@ -121,7 +121,7 @@ export default {
     /* ---------- Race ---------- */
     function race() {
       let me = 0, rival = 0, mistakes = 0, rivalWon = false;
-      const myCar = el('img', { class: 'car me kasem-car', src: 'img/art/kasem-car.png', alt: 'Kasem’s car' });
+      const myCar = el('img', { class: 'car me kasem-car', src: 'img/art/noor-car.png', alt: 'Noor’s car' });
       const rivalCar = el('span', { class: 'car rival' }, '🚙');
       const track = el('div', { class: 'track' },
         el('div', { class: 'lane' }, myCar, el('span', { class: 'flag' }, '🏁')),

@@ -679,7 +679,7 @@ export const EXTRA_LINES = [
  "Corner Shop",
  "Experiment Lab",
  "Animal Sort",
- "Kasem’s Catch",
+ "Noor’s Catch",
  "Quran Practice",
  "Globe Explorer",
  "Kitchen",

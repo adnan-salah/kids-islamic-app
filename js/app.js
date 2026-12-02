@@ -149,7 +149,7 @@ function showWho() {
       el('h1', {}, 'Who’s playing?'),
       parentButton(),
     ),
-    kasemSays('hi', 'Hi! I’m Kasem the Koala. Who’s playing today?', 'hero'),
+    kasemSays('hi', 'Hi! I’m Noor the Sea Turtle. Who’s playing today?', 'hero'),
     el('div', { class: 'tile-grid' }, tiles),
   );
 }
@@ -322,7 +322,7 @@ function showReward(childId) {
   sfx.win();
   app.replaceChildren(
     el('div', { class: 'done-screen reward-screen' },
-      el('img', { class: 'big-kasem jump-in', src: 'img/art/kasem-trophy.png', alt: '' }),
+      el('img', { class: 'big-kasem jump-in', src: 'img/art/noor-trophy.png', alt: '' }),
       el('h2', {}, `${info.icon} ${info.name} reward!`),
       el('p', { class: 'done-msg' }, `${child.name} reached level ${r.tier * LEVELS_PER_TIER}!`),
       el('div', { class: 'reward-card', style: `--tc:${info.colour}` },
@@ -959,7 +959,7 @@ window.addEventListener('hashchange', checkForgotPin);
 /* ---------- Opening screen ----------
    Tablets only allow sound after the first tap, so the app opens on
    an animated welcome with one big button. The tap plays Noor
-   Learning's own little jingle and Kasem says salam. */
+   Learning's own little jingle and Noor says salam. */
 function showSplash() {
   setBg('home');
   const title = 'Noor Learning'.split('').map((ch, i) =>

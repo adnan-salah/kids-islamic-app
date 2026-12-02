@@ -1,6 +1,6 @@
 /* =========================================================
    fun.js: the things that make the app feel alive.
-   - Kasem the Koala, the app's mascot, in different poses
+   - Noor the Sea Turtle, the app's mascot (was Kasem the Koala; code names still say kasem), in different poses
    - Kasem's corner buddy in games, who reacts to right and wrong taps
    - confetti bursts
    - daily streak and the treasure chest (opens after 3 games a day)
@@ -13,15 +13,15 @@ export const POSES = ['hi', 'cheer', 'think', 'oops', 'ball', 'read', 'car', 'gl
 
 /** An <img> of Kasem. pose: one of POSES. Falls back to the standing picture. */
 export function kasem(pose = 'hi', cls = '') {
-  const img = el('img', { class: `kasem ${cls}`, src: `img/art/kasem-${pose}.png`, alt: 'Kasem the Koala', draggable: 'false' });
+  const img = el('img', { class: `kasem ${cls}`, src: `img/art/noor-${pose}.png`, alt: 'Noor the Sea Turtle', draggable: 'false' });
   img.addEventListener('error', () => {
-    if (!img.src.endsWith('img/art/kasem.png')) img.src = 'img/art/kasem.png';
+    if (!img.src.endsWith('img/art/noor.png')) img.src = 'img/art/noor.png';
     else img.style.visibility = 'hidden';
   }, { once: false });
   return img;
 }
 
-/** Kasem with a speech bubble beside him. */
+/** Noor with a speech bubble beside her. */
 export function kasemSays(pose, text, cls = '') {
   return el('div', { class: `kasem-says ${cls}` },
     kasem(pose, 'bob'),
@@ -37,11 +37,11 @@ export function buddy() {
   let reset;
   const set = (pose, ms = 1600) => {
     clearTimeout(reset);
-    img.src = `img/art/kasem-${pose}.png`;
+    img.src = `img/art/noor-${pose}.png`;
     box.classList.remove('jump', 'shake');
     void box.offsetWidth;
     box.classList.add(pose === 'cheer' ? 'jump' : 'shake');
-    reset = setTimeout(() => { img.src = 'img/art/kasem-think.png'; }, ms);
+    reset = setTimeout(() => { img.src = 'img/art/noor-think.png'; }, ms);
   };
   const onMood = e => {
     if (!box.isConnected) { document.removeEventListener('kasem', onMood); return; }
