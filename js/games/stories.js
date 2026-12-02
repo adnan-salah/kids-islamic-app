@@ -107,7 +107,7 @@ export const STORIES = [
   },
 ];
 
-export default storyGame({ id: 'stories', title: 'Prophet Stories', emoji: '📜' }, STORIES);
+export default storyGame({ id: 'stories', title: 'Prophet Stories', emoji: '📜', noRun: true }, STORIES);
 
 /* A read-to-me story game: pick a story, hear it page by page, then a few questions.
    Story Time (storytime.js) uses it too. */

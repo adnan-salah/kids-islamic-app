@@ -24,6 +24,7 @@ const pad = n => String(n).padStart(3, '0');
 const audioUrl = (surah, ayah) => `${AUDIO_BASE}${pad(surah)}${pad(ayah)}.mp3`;
 
 export default {
+  noRun: true, // opens on a menu, so Play leaves it out
   id: 'quran',
   title: 'Quran Practice',
   emoji: '📖',

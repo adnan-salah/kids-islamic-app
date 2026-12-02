@@ -18,6 +18,27 @@ const applyCalm = () => document.body.classList.toggle('calm', !!state.calm); //
 applyCalm();
 migrate();
 
+/* ---------- Ramadan and Eid themes ----------
+   Automatic uses the expected dates below (they can be a day out, depending
+   on the moon), or a parent picks one in the parent area. While a theme is
+   on, the home screen is dressed up and the Ramadan & Eid game appears. */
+const SEASONS = [ // [theme, first day, last day]
+  ['ramadan', '2027-02-08', '2027-03-09'], ['eid', '2027-03-10', '2027-03-12'], ['eid', '2027-05-16', '2027-05-18'],
+  ['ramadan', '2028-01-28', '2028-02-25'], ['eid', '2028-02-26', '2028-02-28'], ['eid', '2028-05-05', '2028-05-07'],
+];
+function themeNow() {
+  const chosen = state.theme || 'auto';
+  if (chosen !== 'auto') return chosen === 'off' ? null : chosen;
+  const d = today();
+  return SEASONS.find(([, a, b]) => d >= a && d <= b)?.[0] || null;
+}
+function applyTheme() {
+  const t = themeNow();
+  document.body.dataset.theme = t || '';
+  GAMES.find(g => g.id === 'ramadan').bands = t ? ['little', 'explorer', 'champion'] : [];
+}
+applyTheme();
+
 /* Older saves: work out level totals and tiers without giving
    rewards for stars earned before levels existed. */
 function migrate() {
@@ -195,15 +216,16 @@ function showGames(childId) {
       fresh && !subject.sub ? el('span', { class: 'badge-new' }, `${fresh} new`) : null);
   });
   stagger(cards, 70);
-  app.replaceChildren(
+  app.replaceChildren(...[
     childBar(child, showWho, '👥', 'Change player'),
     el('div', { class: 'home-row' },
       kasemSays('hi', `Hi ${child.name}! What shall we learn?`),
       el('button', { class: 'play-btn pop-in', 'aria-label': 'Play', onclick: () => { sfx.tap(); startRun(childId); } },
         el('span', { class: 'play-icon', 'aria-hidden': 'true' }, '▶'), 'Play'),
       keepPlaying(child)),
+    themeNow() ? el('div', { class: 'season-banner pop-in' }, themeNow() === 'ramadan' ? '🏮 🌙 Ramadan Mubarak! 🌙 🏮' : '🎉 🌙 Eid Mubarak! 🌙 🎉') : null,
     el('div', { class: 'subject-grid' }, cards),
-  );
+  ].filter(Boolean));
   speak(['Tap Play, or pick a subject!']);
 }
 
@@ -835,6 +857,7 @@ function showParent() {
     pinPanel(),
     voicePanel(),
     calmPanel(),
+    themePanel(),
     el('div', {},
       el('button', { class: 'big-btn secondary', onclick: () => {
         if (confirmReset()) { resetState(); state = loadState(); showParent(); }
@@ -978,6 +1001,20 @@ function overviewPanel() {
 }
 
 /* Calm mode: stops the bobbing, pulsing and wobbling for a child who finds it too much. */
+function themePanel() {
+  const sel = el('select', { 'aria-label': 'Ramadan and Eid theme' },
+    [['auto', 'Automatic (expected dates)'], ['ramadan', 'Ramadan on now'], ['eid', 'Eid on now'], ['off', 'Off']].map(([v, label]) => {
+      const o = el('option', { value: v }, label);
+      if (v === (state.theme || 'auto')) o.selected = true;
+      return o;
+    }));
+  sel.addEventListener('change', () => { state.theme = sel.value; saveState(state); applyTheme(); });
+  return el('div', { class: 'parent-row', style: 'flex-direction:column;align-items:stretch' },
+    el('strong', { style: 'font-size:1.4rem' }, '🌙 Ramadan and Eid theme'),
+    el('label', { style: 'display:flex;align-items:center;gap:.8rem;font-size:1.2rem' }, sel,
+      'Dresses up the home screen and adds the Ramadan & Eid game. Automatic dates can be a day out, so switch it by hand after the moon sighting.'));
+}
+
 function calmPanel() {
   const box = el('input', { type: 'checkbox', style: 'width:1.8rem;height:1.8rem' });
   box.checked = !!state.calm;

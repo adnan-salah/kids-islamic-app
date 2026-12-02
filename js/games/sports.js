@@ -55,6 +55,7 @@ function turboQuestion() {
 }
 
 export default {
+  noRun: true, // opens on a menu, so Play leaves it out
   id: 'sports',
   title: 'Sports Maths',
   emoji: '🏎️',

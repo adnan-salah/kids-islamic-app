@@ -99,4 +99,4 @@ const TALES = [
   },
 ];
 
-export default storyGame({ id: 'storytime', title: 'Story Time', emoji: '📖' }, TALES);
+export default storyGame({ id: 'storytime', title: 'Story Time', emoji: '📖', noRun: true }, TALES);

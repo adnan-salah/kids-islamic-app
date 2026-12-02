@@ -36,6 +36,7 @@ export function aboutCountry(c) {
 }
 
 export default {
+  noRun: true, // opens on a menu, so Play leaves it out
   id: 'globe',
   noFit: true, // sizes itself; touches are measured on its own surface
   title: 'Globe Explorer',
