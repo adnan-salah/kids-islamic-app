@@ -1385,13 +1385,18 @@ body:not(.calm) .play-btn { animation: play-pulse 2.4s ease-in-out infinite; }
 .stuck { position: absolute; font-size: 2.6rem; transform: translate(-50%, -50%); pointer-events: none; }
 
 /* ---------- Ramadan and Eid themes (parent area switch) ---------- */
-.season-banner { text-align: center; font-size: 1.8rem; font-weight: 700; color: #fff; margin: .2rem auto .6rem; padding: .5rem 1.6rem; border-radius: 999px; width: fit-content; background: linear-gradient(90deg, #312e81, #6d28d9, #312e81); box-shadow: 0 5px 0 #1e1b4b55; }
+.season-banner { position: absolute; top: 1.7rem; left: 50%; translate: -50% 0; z-index: 2; white-space: nowrap; text-align: center; font-size: 1.4rem; font-weight: 700; color: #fff; padding: .4rem 1.4rem; border-radius: 999px; width: fit-content; background: linear-gradient(90deg, #312e81, #6d28d9, #312e81); box-shadow: 0 5px 0 #1e1b4b55; }
 body[data-theme="eid"] .season-banner { background: linear-gradient(90deg, #b45309, #f59e0b, #b45309); }
 body[data-theme="ramadan"] .subject-card { box-shadow: 0 0 0 3px #a78bfa, 0 8px 18px #0002; }
 body[data-theme="eid"] .subject-card { box-shadow: 0 0 0 3px #fbbf24, 0 8px 18px #0002; }
 
 /* ---------- Ramadan and Eid themes (parent area switch) ---------- */
-.season-banner { text-align: center; font-size: 1.8rem; font-weight: 700; color: #fff; margin: .2rem auto .6rem; padding: .5rem 1.6rem; border-radius: 999px; width: fit-content; background: linear-gradient(90deg, #312e81, #6d28d9, #312e81); box-shadow: 0 5px 0 #1e1b4b55; }
+.season-banner { position: absolute; top: 1.7rem; left: 50%; translate: -50% 0; z-index: 2; white-space: nowrap; text-align: center; font-size: 1.4rem; font-weight: 700; color: #fff; padding: .4rem 1.4rem; border-radius: 999px; width: fit-content; background: linear-gradient(90deg, #312e81, #6d28d9, #312e81); box-shadow: 0 5px 0 #1e1b4b55; }
 body[data-theme="eid"] .season-banner { background: linear-gradient(90deg, #b45309, #f59e0b, #b45309); }
 body[data-theme="ramadan"] .subject-card { box-shadow: 0 0 0 3px #a78bfa, 0 8px 18px #0002; }
 body[data-theme="eid"] .subject-card { box-shadow: 0 0 0 3px #fbbf24, 0 8px 18px #0002; }
+/* The prize row needs room: the turtle and stars shrink a little when it is there. */
+.done-screen:has(.prize-pick) .big-kasem { height: clamp(4rem, 12vh, 9rem); }
+.done-screen:has(.prize-pick) .stars { font-size: clamp(2.2rem, 6.5vh, 4rem); }
+.done-screen .prize-btn { width: clamp(3rem, 8vh, 4.2rem); height: clamp(3rem, 8vh, 4.2rem); font-size: clamp(1.8rem, 5vh, 2.4rem); }
+.done-screen .prize-pick { margin: 0; }

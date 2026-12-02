@@ -223,7 +223,7 @@ function showGames(childId) {
       el('button', { class: 'play-btn pop-in', 'aria-label': 'Play', onclick: () => { sfx.tap(); startRun(childId); } },
         el('span', { class: 'play-icon', 'aria-hidden': 'true' }, '▶'), 'Play'),
       keepPlaying(child)),
-    themeNow() ? el('div', { class: 'season-banner pop-in' }, themeNow() === 'ramadan' ? '🏮 🌙 Ramadan Mubarak! 🌙 🏮' : '🎉 🌙 Eid Mubarak! 🌙 🎉') : null,
+    themeNow() ? el('div', { class: 'season-banner pop-in' }, themeNow() === 'ramadan' ? '🌙 Ramadan Mubarak!' : '🎉 Eid Mubarak!') : null,
     el('div', { class: 'subject-grid' }, cards),
   ].filter(Boolean));
   speak(['Tap Play, or pick a subject!']);
