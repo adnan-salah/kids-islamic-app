@@ -6,7 +6,7 @@
 import { PRAISE } from '../js/core.js';
 import { STEPS, QUIZ } from '../js/games/wudu.js';
 import { PILLARS, HARD } from '../js/games/pillars.js';
-import { LETTERS } from '../js/games/letters.js';
+import { LETTERS, HARAKAT_LINES } from '../js/games/letters.js';
 import { SCENES } from '../js/games/manners.js';
 import { DUAS } from '../js/games/duas.js';
 import { STORIES } from '../js/games/stories.js';
@@ -64,7 +64,7 @@ export function allLines() {
 
   // Letters
   add('Find the same shape!', 'What is this letter called?');
-  add(LETTERS.map(l => `That is ${l.name}.`), LETTERS.map(l => `Find the letter ${l.name}.`));
+  add(LETTERS.map(l => `That is ${l.name}.`), LETTERS.map(l => `Find the letter ${l.name}.`), HARAKAT_LINES);
 
   // Manners
   Object.values(SCENES).flat().forEach(s => add(s.q, s.why));
