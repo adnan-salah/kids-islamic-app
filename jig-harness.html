@@ -1,9 +1,0 @@
-<!DOCTYPE html><html><head><link rel="stylesheet" href="css/style.css"></head>
-<body><main class="stage" id="root"></main>
-<script type="module">
-import g from './js/games/jigsaw.js';
-const q = new URLSearchParams(location.search);
-const child = { id: 'c1', band: q.get('band'), jigSet: q.get('set') || undefined };
-window.child = child;
-g.start({ root: document.getElementById('root'), child, band: child.band, finish: (s, m) => { window.done = [s, m]; } });
-</script></body></html>
