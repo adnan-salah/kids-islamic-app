@@ -68,7 +68,7 @@ export default {
         menu();
       };
       const thumb = (p, onclick, label) => el('button', { class: 'puzzle-thumb', 'aria-label': label || p.name, onclick },
-        el('img', { src: `img/thumb/${p.id}.jpg`, alt: '', loading: 'lazy' }),
+        el('img', { src: `img/puzzles/${p.id}.jpg`, alt: '', loading: 'lazy' }), // full picture: sharp at the bigger size
         label ? el('span', { class: 'puzzle-set-name' }, label) : null);
       root.replaceChildren(...[
         el('div', { class: 'prompt' },
@@ -77,7 +77,7 @@ export default {
         older ? el('div', { class: 'chips puzzle-sets' }, SETS.slice(1).map(set =>
           el('button', { class: `chip${set === current ? ' on' : ''}`, onclick: () => choose(set) }, `${set.emoji} ${set.name}`))) : null,
         current
-          ? el('div', { class: 'puzzle-pick' }, current.pics.map(p => thumb(p, () => { sfx.tap(); play(p); })))
+          ? el('div', { class: `puzzle-pick big${older ? '' : ' little'}` }, current.pics.map(p => thumb(p, () => { sfx.tap(); play(p); })))
           // No set yet: show each set's first picture as a big choice.
           : el('div', { class: 'puzzle-pick sets' }, SETS.slice(1).map(set => thumb(set.pics[0], () => choose(set), `${set.emoji} ${set.name}`))),
       ].filter(Boolean));
