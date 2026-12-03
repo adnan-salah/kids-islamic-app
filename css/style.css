@@ -1430,3 +1430,11 @@ body[data-theme="eid"] .subject-card { box-shadow: 0 0 0 3px #fbbf24, 0 8px 18px
 .stage:has(.globe-side) .globe-info p { margin: .2rem 0; }
 @media (orientation: landscape) { .globe-side { flex-basis: 24rem; } .stage:has(.globe-side) .globe-wrap.detailed { width: min(620px, 46vw, 50vh); } }
 @media (orientation: portrait) { .globe-side { flex-basis: 100%; } .globe-side .globe-info { max-width: 34rem; } .stage:has(.globe-side) .globe-wrap { width: min(620px, 70vw, 30vh); } }
+
+/* Jigsaw picture sets: tabs for the older children, big set choices the first time. */
+.puzzle-sets { justify-content: center; margin-bottom: .8rem; }
+.puzzle-sets .chip { font-size: 1.2rem; padding: .6rem 1.1rem; border: 3px solid transparent; }
+.puzzle-sets .chip.on { border-color: var(--gold); background: #fff8e1; }
+.puzzle-pick.sets { grid-template-columns: repeat(3, 1fr); }
+.puzzle-thumb { position: relative; }
+.puzzle-set-name { position: absolute; left: 0; right: 0; bottom: 0; padding: .5rem; background: #000a; color: #fff; font-weight: 700; font-size: 1.3rem; }
