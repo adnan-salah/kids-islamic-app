@@ -16,6 +16,7 @@ import { ABC, RHYMES } from '../js/games/sounds.js';
 import { LEVEL1, LEVEL2, LEVEL3 } from '../js/games/world.js';
 import { LETTERS as ABC_CAPS, SHAPE_LIST } from '../js/games/drawing.js';
 import { EXTRA_LINES } from './voice-lines-extra.js';
+import { EXPLORER_LAB, CHAMPION_LAB } from '../js/games/experiment-bank.js';
 import { EXPLORER as RIDDLES_E, CHAMPION as RIDDLES_C } from '../js/games/riddle-bank.js';
 import { TEASER_LINES } from '../js/games/teaser-bank.js';
 import { BANKS } from '../js/core.js';
@@ -123,6 +124,10 @@ export function allLines() {
 
   // New games and question banks (Nov 2026)
   add(...EXTRA_LINES);
+
+  // Experiment Lab for the older children (Dec 2026)
+  add('Not quite!', [8, 10].map(n => `You did ${n} experiments. You are a real scientist!`));
+  [...EXPLORER_LAB, ...CHAMPION_LAB].forEach(x => add(x.q, x.why));
 
   // Dec 2026: every line built from a template, so nothing falls back to the tablet voice.
   add('Tap Play, or pick a subject!', 'Sticker time! Tap to add stickers.', 'Pick a story to hear.');

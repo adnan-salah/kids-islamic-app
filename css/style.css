@@ -1005,31 +1005,20 @@ body[data-bg="geo"] { background-image: linear-gradient(#fff3, #fff8), url(../im
 .pot { width: 5.5rem; height: 5.5rem; border-radius: 50% 50% 40% 40%; background: var(--c); border: 4px solid var(--line); display: grid; place-items: center; transition: transform .8s, background .8s; color: var(--soft); }
 .pot.pour { transform: rotate(35deg) translateY(-8px); }
 .pot.bowl.filled { transform: scale(1.15); }
-.heat-row { display: flex; align-items: center; gap: 3rem; font-size: 4rem; }
-.thermo { width: 1.4rem; height: 8rem; border: 4px solid var(--slate); border-radius: 1rem; position: relative; overflow: hidden; background: #fff; }
-.mercury { position: absolute; bottom: 0; left: 0; right: 0; height: 45%; background: #ef4444; transition: height 1.4s; }
-.mercury.up { height: 95%; }
-.mercury.down { height: 8%; background: #3b82f6; }
-.plant-row { display: flex; gap: 1.5rem; }
-.pot-box { background: var(--gold-light); border-radius: 18px; padding: .6rem 1rem; text-align: center; min-width: 8rem; }
-.pot-box .cond { font-size: 1.5rem; }
-.pot-box .sprout { font-size: 2.7rem; transition: transform 1.6s; transform-origin: bottom center; height: 4rem; display: grid; align-items: end; justify-content: center; }
-.pot-box .note { color: var(--soft); font-weight: 700; font-size: 1rem; line-height: 1.15; }
-.pot-box .sprout.pale { filter: grayscale(.8) brightness(1.3); }
-.circuit { display: flex; align-items: center; gap: .6rem; font-size: 3.4rem; }
-.circuit .wire { width: 4rem; height: .5rem; background: #b45309; border-radius: 1rem; }
-.circuit .gap { transition: transform .6s; transform: translateY(-3rem); }
-.circuit .gap.in { transform: none; }
-.circuit .bulb { filter: grayscale(1) brightness(.8); transition: filter .4s; }
-.circuit.on .bulb { filter: drop-shadow(0 0 22px #fde047) drop-shadow(0 0 40px var(--sun)); }
-.ramp-lanes { display: flex; flex-direction: column; gap: .5rem; width: 100%; }
+/* A wrong guess shows red, the right answer green. */
+.lab-options .option.chosen.wrong { opacity: 1; background: #fee2e2; outline: 5px solid #ef4444; color: #991b1b; }
+/* The bench: what we set up ➡️ what happened. */
+.bench { display: flex; align-items: center; gap: 1.4rem; font-size: 3.2rem; }
+.bench .setup { background: var(--sky-light, #e0f2fe); border-radius: 18px; padding: .4rem 1rem; white-space: nowrap; }
+.bench .setup.testing { animation: wiggle .35s 4; }
+.bench .arrow { font-size: 2.2rem; }
+.bench .result { min-width: 6rem; text-align: center; background: #f1f5f9; border: 4px dashed var(--line); border-radius: 18px; padding: .4rem 1rem; white-space: nowrap; }
+.bench .result.shown { background: #dcfce7; border-style: solid; border-color: #22c55e; }
+@media (max-width: 900px) { .bench { font-size: 2.4rem; gap: .8rem; } }
 .lab-options .option { min-height: 0; padding: .7rem .8rem; font-size: 1.3rem; line-height: 1.2; }
 .lab-act { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center; }
 .lab-options { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
 @media (max-width: 900px) { .lab-act { grid-template-columns: 1fr; } }
-.ramp-lanes .lane { display: grid; grid-template-columns: 11rem 1fr; align-items: center; gap: .6rem; font-weight: 700; height: auto; border-bottom: 0; }
-.ramp-lanes .track { position: relative; display: block; padding: 0; height: 2.6rem; background: linear-gradient(90deg, #a8a29e 0 12%, #e7e5e4 12%); border-radius: 12px; }
-.ramp-lanes .track .car { position: absolute; left: 0; top: 0; font-size: 2.2rem; transform: scaleX(-1); transition: left 2s cubic-bezier(.2, .7, .3, 1); }
 
 /* ---------- Animal Sort ---------- */
 .sort-card { align-self: center; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem 2.5rem; text-align: center; }
@@ -1153,7 +1142,7 @@ body[data-band="little"] .sort-bin .bin-label { font-size: 1.8rem; }
    the endless bobbing, pulsing and wobbling. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
-  .badge-new, .tile.is-new .sub, .option.hint, .lab-test.pulse, .chest-chip.ready, .jump-in, .splash-kasem { animation: none !important; }
+  .badge-new, .tile.is-new .sub, .option.hint, .lab-test.pulse, .bench .setup.testing, .chest-chip.ready, .jump-in, .splash-kasem { animation: none !important; }
 }
 /* Wudu: all eight step cards on one row on a landscape tablet */
 @media (orientation: landscape) and (min-width: 1000px) {
@@ -1162,7 +1151,7 @@ body[data-band="little"] .sort-bin .bin-label { font-size: 1.8rem; }
 
 /* Calm mode (parent switch): same as the tablet's own "remove animations" setting */
 body.calm *, body.calm *::before, body.calm *::after { animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
-body.calm :is(.badge-new, .tile.is-new .sub, .option.hint, .lab-test.pulse, .chest-chip.ready, .jump-in, .splash-kasem, .bob) { animation: none !important; }
+body.calm :is(.badge-new, .tile.is-new .sub, .option.hint, .lab-test.pulse, .bench .setup.testing, .chest-chip.ready, .jump-in, .splash-kasem, .bob) { animation: none !important; }
 body.calm .option.hint { outline: 5px solid var(--gold); outline-offset: 3px; }
 
 /* Keep playing: the last two games, beside Kasem on the home screen */
