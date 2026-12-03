@@ -33,7 +33,7 @@ export const SETS = [
     ['r09', 'Rally car'], ['r10', 'Monster truck']] },
   { id: 'style', name: 'Style & world', emoji: '🌍', pics: [
     ['c01', 'Best friends'], ['c02', 'Book lover’s library'], ['c03', 'Story comes alive'], ['c04', 'Design studio'],
-    ['c05', 'Spelling champion'], ['c06', 'Istanbul sunset'], ['c07', 'Balloon valley'], ['c08', 'Blossom bridge'],
+    ['c05', 'Spelling champion'], ['c06', 'Istanbul sunset'], ['c07', 'Balloon valley'], ['c08', 'Moroccan courtyard'],
     ['c09', 'Northern lights'], ['c10', 'Dream bedroom']] },
 ].map(set => ({ ...set, pics: set.pics.map(([id, name]) => ({ id, name })) }));
 export const PUZZLES = SETS.flatMap(set => set.pics);
@@ -70,7 +70,7 @@ export default {
       const thumb = (p, onclick, label) => el('button', { class: 'puzzle-thumb', 'aria-label': label || p.name, onclick },
         el('img', { src: `img/thumb/${p.id}.jpg`, alt: '', loading: 'lazy' }),
         label ? el('span', { class: 'puzzle-set-name' }, label) : null);
-      root.replaceChildren(
+      root.replaceChildren(...[
         el('div', { class: 'prompt' },
           el('button', { class: 'icon-btn', 'aria-label': 'Say it again', onclick: () => speak('Pick a picture!') }, '🔊'),
           el('p', {}, 'Pick a picture!')),
@@ -79,7 +79,8 @@ export default {
         current
           ? el('div', { class: 'puzzle-pick' }, current.pics.map(p => thumb(p, () => { sfx.tap(); play(p); })))
           // No set yet: show each set's first picture as a big choice.
-          : el('div', { class: 'puzzle-pick sets' }, SETS.slice(1).map(set => thumb(set.pics[0], () => choose(set), `${set.emoji} ${set.name}`))));
+          : el('div', { class: 'puzzle-pick sets' }, SETS.slice(1).map(set => thumb(set.pics[0], () => choose(set), `${set.emoji} ${set.name}`))),
+      ].filter(Boolean));
       speak('Pick a picture!');
     }
 
