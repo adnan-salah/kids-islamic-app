@@ -780,5 +780,7 @@ export const EXTRA_LINES = [
  "Try this one.",
  "Watch. This one goes here.",
  "Long planks bend. Try a strong plank or a shorter one.",
- "Thank you for helping Bunny. Helping a friend is a good deed."
+ "Thank you for helping Bunny. Helping a friend is a good deed.",
+ "That is Antarctica.",
+ "Antarctica is the coldest continent, covered in thick ice. Penguins live there, but no people live there all year."
 ];

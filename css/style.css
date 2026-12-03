@@ -1423,6 +1423,8 @@ body[data-theme="eid"] .subject-card { box-shadow: 0 0 0 3px #fbbf24, 0 8px 18px
 /* Globe explore: the country card stays compact so it and "I'm done" fit beside (or under) the globe. */
 .stage:has(.globe-side) .flag-big { font-size: clamp(2.4rem, 5.5vh, 5rem); line-height: 1; }
 .globe-side .big-btn { padding-block: .8rem; }
+.globe-btns { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center; }
+.globe-btns .big-btn { padding-inline: 1.1rem; font-size: 1.4rem; }
 .stage:has(.globe-side) .globe-info { min-height: 0; padding: .5rem .9rem; font-size: 1.15rem; }
 .stage:has(.globe-side) .globe-info h2 { font-size: 1.7rem; }
 .stage:has(.globe-side) .globe-info p { margin: .2rem 0; }
