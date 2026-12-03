@@ -30,11 +30,17 @@ function distractors(letter, count) {
 /* Champions: the short vowels (harakat), the next step to reading Quran.
    Fatha = a, kasra = i, damma = u. Letters chosen have clear sounds. */
 const HARAKAT = [
-  { mark: '\u064E', name: 'fatha', v: 'a' },
-  { mark: '\u0650', name: 'kasra', v: 'i' },
-  { mark: '\u064F', name: 'damma', v: 'u' },
+  { mark: '\u064E', name: 'fatha', v: 'a', said: 'ah' },
+  { mark: '\u0650', name: 'kasra', v: 'i', said: 'ee' },
+  { mark: '\u064F', name: 'damma', v: 'u', said: 'oo' },
 ];
+// Miriam reads "mi" as "my" and "ru" as "R U", so spoken lines spell the sound out ("mee", "roo").
+const explainFor = (h, c) => `The ${h.name} makes the “${h.said}” sound${c ? ': ' + SOUNDS[c] + h.said : ''}.`;
+const sayFor = (h, c) => `Which one says “${SOUNDS[c] + h.said}”?`;
 const SOUNDS = { 'ب': 'b', 'ت': 't', 'د': 'd', 'ر': 'r', 'ز': 'z', 'س': 's', 'ف': 'f', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ج': 'j', 'ش': 'sh' };
+/* Every line the champion quiz can speak, for recording (tools/voice-lines.js). */
+export const HARAKAT_LINES = ['How do you read this?', 'You can read Arabic sounds!',
+  ...HARAKAT.flatMap(h => [explainFor(h), ...Object.keys(SOUNDS).flatMap(c => [explainFor(h, c), sayFor(h, c)])])];
 function harakatQuestions() {
   const letters = shuffle(Object.keys(SOUNDS)).slice(0, 10);
   return letters.map((c, i) => {
@@ -46,15 +52,16 @@ function harakatQuestions() {
         pic: c + h.mark, picClass: 'big-letter',
         options: HARAKAT.map(x => SOUNDS[c] + x.v),
         answer: say,
-        explain: `The ${h.name} makes the “${h.v}” sound: ${say}.`,
+        explain: explainFor(h, c),
       };
     }
     return {
       prompt: `Which one says “${say}”?`,
+      say: sayFor(h, c),
       options: HARAKAT.map(x => c + x.mark),
       optionClass: 'letter',
       answer: c + h.mark,
-      explain: `The ${h.name} makes the “${h.v}” sound.`,
+      explain: explainFor(h),
     };
   });
 }
