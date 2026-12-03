@@ -114,6 +114,7 @@ const CORE = [
   'js/games/drawing.js',
   'js/games/duas.js',
   'js/games/experiments.js',
+  'js/games/experiment-bank.js',
   'js/games/flags.js',
   'js/games/globe-game.js',
   'js/games/grammar.js',
