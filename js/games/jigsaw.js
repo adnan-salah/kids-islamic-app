@@ -7,25 +7,36 @@
      little   - 9 pieces (3 x 3).
      explorer - 25 pieces (5 x 5).
      champion - 36 pieces (6 x 6).
-   The pictures are original cartoons, made for this app,
-   saved in img/puzzles/.
+   The pictures are original, made for this app, saved in
+   img/puzzles/ (thumbnails in img/thumb/), in four sets (SETS).
    ========================================================= */
-import { el, speak, sfx, toast, wiggle, shuffle, pick, PRAISE } from '../core.js';
+import { el, speak, sfx, toast, wiggle, shuffle, pick, PRAISE, loadState, saveState } from '../core.js';
 
-export const PUZZLES = [
-  { id: 'p01', name: 'Kitten house' },
-  { id: 'p02', name: 'Shark family' },
-  { id: 'p03', name: 'Masjid at night' },
-  { id: 'p04', name: 'Camel' },
-  { id: 'p05', name: 'Sea turtle' },
-  { id: 'p06', name: 'Bunny garden' },
-  { id: 'p07', name: 'Ducks' },
-  { id: 'p08', name: 'Elephant' },
-  { id: 'p09', name: 'Little red car' },
-  { id: 'p10', name: 'Puppy and kitten' },
-  { id: 'p11', name: 'Owl at night' },
-  { id: 'p12', name: 'Cat’s bedroom' },
-];
+// Each child gets a picture set that suits them. The 3-year-old only sees
+// Little friends; the older children choose one of three sets (remembered in
+// child.jigSet) and can swap any time with the tabs.
+export const SETS = [
+  { id: 'little', name: 'Little friends', emoji: '🐣', pics: [
+    ['p01', 'Kitten house'], ['p02', 'Shark family'], ['p03', 'Masjid at night'], ['p04', 'Camel'],
+    ['p05', 'Sea turtle'], ['p06', 'Bunny garden'], ['p07', 'Ducks'], ['p08', 'Elephant'],
+    ['p09', 'Little red car'], ['p10', 'Puppy and kitten'], ['p11', 'Owl at night'], ['p12', 'Cat’s bedroom'],
+    ['p13', 'Kittens baking'], ['p14', 'Whale and baby'], ['p15', 'Octopus and fish'], ['p16', 'Bubble bath kitten'],
+    ['p17', 'Penguin family'], ['p18', 'Teddy picnic'], ['p19', 'Rainbow treehouse'], ['p20', 'Ladybird garden'],
+    ['p21', 'Baby dinosaur'], ['p22', 'Giraffe and zebra']] },
+  { id: 'sparkle', name: 'Sparkle', emoji: '✨', pics: [
+    ['s01', 'Kitten dollhouse'], ['s02', 'Rainbow painter'], ['s03', 'Cat café'], ['s04', 'Castle in the clouds'],
+    ['s05', 'Underwater palace'], ['s06', 'Blossom bike ride'], ['s07', 'Cake shop'], ['s08', 'Unicorn meadow'],
+    ['s09', 'Bunny tea party'], ['s10', 'Reading fort']] },
+  { id: 'speed', name: 'Sport & speed', emoji: '🏎️', pics: [
+    ['r01', 'Race car'], ['r02', 'Pit stop'], ['r03', 'Supercar on the coast'], ['r04', 'Supercar garage'],
+    ['r05', 'Goal save'], ['r06', 'Backyard soccer'], ['r07', 'Trophy win'], ['r08', 'Night race'],
+    ['r09', 'Rally car'], ['r10', 'Monster truck']] },
+  { id: 'style', name: 'Style & world', emoji: '🌍', pics: [
+    ['c01', 'Best friends'], ['c02', 'Book lover’s library'], ['c03', 'Story comes alive'], ['c04', 'Design studio'],
+    ['c05', 'Spelling champion'], ['c06', 'Istanbul sunset'], ['c07', 'Balloon valley'], ['c08', 'Moroccan courtyard'],
+    ['c09', 'Northern lights'], ['c10', 'Dream bedroom']] },
+].map(set => ({ ...set, pics: set.pics.map(([id, name]) => ({ id, name })) }));
+export const PUZZLES = SETS.flatMap(set => set.pics);
 const src = p => `img/puzzles/${p.id}.jpg`;
 
 export default {
@@ -40,18 +51,36 @@ export default {
   bands: ['little', 'explorer', 'champion'],
 
   start(ctx) {
-    const { root, band } = ctx;
+    const { root, band, child } = ctx;
     const N = { little: 3, explorer: 5, champion: 6 }[band];
     menu();
 
     function menu() {
-      root.replaceChildren(
+      // The 3-year-old has one set; the 9-year-old starts on hers; an explorer picks once.
+      const older = band !== 'little';
+      const current = SETS.find(x => x.id === (older ? child.jigSet : 'little')) || (band === 'champion' ? SETS[3] : null);
+      const choose = set => {
+        sfx.tap();
+        child.jigSet = set.id;
+        // Save the choice now, even if they leave before finishing a puzzle.
+        const st = loadState(), me = st.children.find(c => c.id === child.id);
+        if (me) { me.jigSet = set.id; saveState(st); }
+        menu();
+      };
+      const thumb = (p, onclick, label) => el('button', { class: 'puzzle-thumb', 'aria-label': label || p.name, onclick },
+        el('img', { src: `img/thumb/${p.id}.jpg`, alt: '', loading: 'lazy' }),
+        label ? el('span', { class: 'puzzle-set-name' }, label) : null);
+      root.replaceChildren(...[
         el('div', { class: 'prompt' },
           el('button', { class: 'icon-btn', 'aria-label': 'Say it again', onclick: () => speak('Pick a picture!') }, '🔊'),
           el('p', {}, 'Pick a picture!')),
-        el('div', { class: 'puzzle-pick' }, PUZZLES.map(p =>
-          el('button', { class: 'puzzle-thumb', 'aria-label': p.name, onclick: () => { sfx.tap(); play(p); } },
-            el('img', { src: `img/thumb/${p.id}.jpg`, alt: '', loading: 'lazy' })))));
+        older ? el('div', { class: 'chips puzzle-sets' }, SETS.slice(1).map(set =>
+          el('button', { class: `chip${set === current ? ' on' : ''}`, onclick: () => choose(set) }, `${set.emoji} ${set.name}`))) : null,
+        current
+          ? el('div', { class: 'puzzle-pick' }, current.pics.map(p => thumb(p, () => { sfx.tap(); play(p); })))
+          // No set yet: show each set's first picture as a big choice.
+          : el('div', { class: 'puzzle-pick sets' }, SETS.slice(1).map(set => thumb(set.pics[0], () => choose(set), `${set.emoji} ${set.name}`))),
+      ].filter(Boolean));
       speak('Pick a picture!');
     }
 
