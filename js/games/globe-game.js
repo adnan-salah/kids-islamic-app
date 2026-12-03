@@ -3,7 +3,9 @@
    A real spinning globe. Drag to spin, pinch to zoom, tap a country.
    Modes:
      Explore  - tap any country to hear its name, flag, capital and a
-                fun fact. Every new country is saved to "My world".
+                fun fact, or tap the sea to hear which ocean or sea it is.
+                Every new country is counted in "My world". The Continents
+                button paints the world by continent.
      Find a country - "Find Brazil!" Spin the globe and tap the right country.
                 Little Stars: the country is shown in red to help.
                 Explorers:   well known countries.
@@ -25,6 +27,7 @@ import { confetti, kasemSays } from '../fun.js';
 import { FACTS, NO_CAPITAL_Q } from '../../data/geo-facts.js';
 import { CONTINENTS, COUNTRIES } from '../../data/world.js';
 
+const ANTARCTICA = 'Antarctica is the coldest continent, covered in thick ice. Penguins live there, but no people live there all year.';
 const ROUNDS = { little: 5, explorer: 6, champion: 8 };
 const MAX_LEVEL = { little: 1, explorer: 2, champion: 3 };
 
@@ -71,33 +74,56 @@ export default {
     }
 
     /* ---------- Explore ---------- */
+    /* Tap a country, or the sea. Only what was just tapped is lit up (new
+       countries are still counted in "My world"). The 🗺️ Continents button
+       paints the world by continent; then a tap shows the whole continent. */
     function explore() {
-      let newOnes = 0;
-      const info = el('div', { class: 'globe-info' }, el('p', {}, 'Tap a country to learn about it.'));
+      let newOnes = 0, contMode = false;
+      const info = el('div', { class: 'globe-info' }, el('p', {}, 'Tap a country or the sea to learn about it.'));
       const count = el('span', { class: 'pop-count' });
       const showCount = () => { count.textContent = `🌍 ${child.found.length}`; };
       showCount();
       const globe = createGlobe({ size: 620, onTap, detailed: true });
       globe.autoSpin(true);
-      for (const id of child.found) globe.mark(id, 'found');
+      const contBtn = el('button', { class: 'big-btn secondary', 'aria-pressed': 'false', onclick: () => {
+        sfx.tap();
+        contMode = !contMode;
+        contBtn.setAttribute('aria-pressed', String(contMode));
+        contBtn.textContent = contMode ? '🌍 Countries' : '🗺️ Continents';
+        globe.continents(contMode); globe.clearMarks(); globe.label(null); globe.spot(null);
+        info.replaceChildren(el('p', {}, contMode ? 'Tap the land to see which continent it is.' : 'Tap a country or the sea to learn about it.'));
+      } }, '🗺️ Continents');
       root.replaceChildren(
         el('div', { class: 'prompt' },
           el('button', { class: 'icon-btn', 'aria-label': 'Say it again', onclick: () => speak('Spin the globe and tap a country.') }, '🔊'),
           el('p', {}, 'Spin the globe and tap a country.'), count),
         // The done button sits under the facts, so it never drops below the screen when a long fact shows.
         el('div', { class: 'globe-layout' }, globe.el, el('div', { class: 'globe-side' }, info,
-          el('button', { class: 'big-btn', onclick: () => {
-            const stars = newOnes >= 5 ? 3 : newOnes >= 2 ? 2 : 1;
-            ctx.finish(stars, newOnes ? `You found ${newOnes} new ${newOnes === 1 ? 'country' : 'countries'}!` : 'Great exploring!');
-          } }, '✅ I’m done'))));
+          el('div', { class: 'globe-btns' }, contBtn,
+            el('button', { class: 'big-btn', onclick: () => {
+              const stars = newOnes >= 5 ? 3 : newOnes >= 2 ? 2 : 1;
+              ctx.finish(stars, newOnes ? `You found ${newOnes} new ${newOnes === 1 ? 'country' : 'countries'}!` : 'Great exploring!');
+            } }, '✅ I’m done')))));
       speak('Spin the globe and tap a country.');
 
-      function onTap(c) {
-        if (!c) { speak('That is the sea.'); globe.label(null); return; }
+      function onTap(c, ll) {
+        globe.clearMarks(); globe.label(null); globe.spot(null);
+        if (!c) return water(ll);
         sfx.pop();
-        globe.label(c.id);
         const isNew = !child.found.includes(c.id);
-        if (isNew) { child.found.push(c.id); newOnes++; showCount(); globe.mark(c.id, 'found'); }
+        if (isNew) { child.found.push(c.id); newOnes++; showCount(); }
+        const cont = PLACES.find(p => p.kind === 'continent' && p.id === c.cont);
+        if (contMode && cont) {
+          for (const id of landOf(cont, COUNTRIES)) globe.mark(id, 'pick');
+          info.replaceChildren(
+            el('div', { class: 'flag-big' }, cont.emoji),
+            el('h2', {}, cont.name),
+            el('p', {}, `You tapped ${c.flag} ${c.name}.`),
+            el('p', { class: 'fact' }, cont.clue));
+          speak([`That is ${cont.name}.`, cont.clue]);
+          return;
+        }
+        globe.label(c.id);
         const f = FACTS[c.id];
         info.replaceChildren(...[
           el('div', { class: 'flag-big' }, c.flag),
@@ -107,6 +133,31 @@ export default {
           CONTINENTS[c.cont] ? el('p', {}, `🧭 Continent: ${CONTINENTS[c.cont]}`) : null,
           f ? el('p', { class: 'fact' }, `${f.pic} ${f.fact}`) : null].filter(Boolean));
         speak(aboutCountry(c));
+      }
+
+      /* A tap on the water: which ocean or sea it is, and a little about it. */
+      function water(ll) {
+        // Antarctica is not in the country map, so a tap far enough south is the ice.
+        // shortcut: a straight line at 66°S, so the bays of the Ross and Weddell Seas count as land too.
+        if (ll && ll[1] < -66) {
+          sfx.pop(); globe.spot(ll);
+          info.replaceChildren(el('div', { class: 'flag-big' }, '🐧'), el('h2', {}, 'Antarctica'),
+            el('p', {}, '🧭 A continent'), el('p', { class: 'fact' }, ANTARCTICA));
+          speak(['That is Antarctica.', ANTARCTICA]);
+          return;
+        }
+        const w = ll && waterAt(ll);
+        if (!w) { info.replaceChildren(el('p', {}, '🌊 That is the sea.')); speak('That is the sea.'); return; }
+        sfx.pop();
+        globe.spot(ll);
+        const ocean = PLACES.find(p => p.id === OCEAN_OF[w.id]);
+        const name = w.name.replace(/^the /, '');
+        info.replaceChildren(...[
+          el('div', { class: 'flag-big' }, w.emoji || '🌊'),
+          el('h2', {}, name[0].toUpperCase() + name.slice(1)),
+          el('p', {}, w.kind === 'ocean' ? '🌊 An ocean' : `🌊 A sea, part of ${ocean.name}`),
+          w.clue ? el('p', { class: 'fact' }, w.clue) : null].filter(Boolean));
+        speak([`That is ${w.name}.`, w.clue].filter(Boolean));
       }
     }
 

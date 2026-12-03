@@ -6,10 +6,11 @@
    const g = createGlobe({ onTap(country), size })
      g.el                      - the element to put on the page
      g.spinTo(id, zoom)        - turn smoothly to face a country
-     g.mark(id, kind)          - colour a country: 'target' | 'right' | 'wrong' | 'found' | null
+     g.mark(id, kind)          - colour a country: 'target' | 'right' | 'wrong' | 'pick' | null
      g.clearMarks()
      g.label(id)               - show a name label on a country (null to hide)
      g.spot([lon, lat])        - a red ring on a spot, e.g. in an ocean (null to hide)
+     g.continents(on)          - paint countries by continent and write the continent names
      g.spinTo([lon, lat])      - spinTo also takes a place instead of a country id
      g.autoSpin(on)            - slowly turn by itself
      g.look('real' | 'map')    - detailed globes only: satellite picture or bright map
@@ -20,7 +21,7 @@
    Without WebGL 2 it falls back to the simple flat-coloured globe.
    ========================================================= */
 import { geoOrthographic, geoPath, geoContains, geoCentroid, geoGraticule10, geoInterpolate, geoArea } from '../vendor/d3-geo.js';
-import { COUNTRIES } from '../data/world.js';
+import { COUNTRIES, CONTINENTS } from '../data/world.js';
 import { CAPITAL_FIX } from '../data/geo-facts.js';
 import { el } from './core.js';
 
@@ -28,7 +29,9 @@ for (const c of COUNTRIES) if (CAPITAL_FIX[c.id]) c.capital = CAPITAL_FIX[c.id];
 
 /* Soft colours by continent, like a children's globe. */
 const LAND = { AF: '#f6c453', AS: '#f59e7b', EU: '#9bd17a', NA: '#f7a8c9', OC: '#c9a7f5', SA: '#7fd3c4' };
-const MARK = { target: '#ef2b5b', right: '#16a34a', wrong: '#94a3b8' };
+const MARK = { target: '#ef2b5b', right: '#16a34a', wrong: '#94a3b8', pick: '#fde047' };
+/* Where each continent's name is written when continents are shown. */
+const CONT_AT = { AF: [20, 5], AS: [90, 48], EU: [18, 52], NA: [-100, 45], SA: [-60, -12], OC: [134, -25], AQ: [0, -80] };
 
 /* GeoJSON features, made once and shared by every globe. */
 let FEATURES = null;
@@ -70,7 +73,7 @@ export function createGlobe({ onTap, size = 520, controls = true, detailed = fal
   const feats = features();
 
   let rot = [-134, 25, 0]; // start looking at Australia and Asia
-  let zoom = 1, spin = false, labelId = null, spotLL = null, alive = true;
+  let zoom = 1, spin = false, labelId = null, spotLL = null, alive = true, contOn = false;
   let vel = 0; // spin speed after a flick (degrees per frame)
   const marks = new Map();
   let w = size, dpr = 1;
@@ -100,13 +103,13 @@ export function createGlobe({ onTap, size = 520, controls = true, detailed = fal
       const m = marks.get(f.id);
       ctx.fillStyle = MARK[m] || LAND[f.c.cont] || '#ddd';
       ctx.fill();
-      // Countries the child has found get a gold edge.
-      ctx.strokeStyle = m === 'target' ? '#fff' : m === 'found' ? '#b45309' : 'rgba(80,60,40,0.45)';
-      ctx.lineWidth = m === 'target' ? 2.5 : m === 'found' ? 1.6 : 0.6;
+      ctx.strokeStyle = m === 'target' ? '#fff' : 'rgba(80,60,40,0.45)';
+      ctx.lineWidth = m === 'target' ? 2.5 : 0.6;
       ctx.stroke();
     }
     ringSmallMarks();
     drawSpot();
+    if (contOn) drawContNames();
     // Shine on the edge, so it looks round.
     const s = ctx.createRadialGradient(w / 2, w / 2, r * 0.75, w / 2, w / 2, r);
     s.addColorStop(0, 'rgba(0,0,0,0)'); s.addColorStop(1, 'rgba(0,20,60,0.25)');
@@ -118,7 +121,7 @@ export function createGlobe({ onTap, size = 520, controls = true, detailed = fal
   function ringSmallMarks() {
     for (const [id, m] of marks) {
       const f = byId(id);
-      if (!f || !MARK[m]) continue;
+      if (!f || !MARK[m] || m === 'pick') continue; // a whole continent picked would be all rings
       const [[x0, y0], [x1, y1]] = path.bounds(f);
       if (!isFinite(x0) || (x1 - x0) * (y1 - y0) > 400) continue;
       const p = proj(centreOf(id));
@@ -141,11 +144,18 @@ export function createGlobe({ onTap, size = 520, controls = true, detailed = fal
      this canvas only adds the marks, names and labels on top. */
   function drawDetailed(r) {
     earth.draw(rot, r);
+    // Continents mode: paint each country in its continent's colour.
+    // A picked continent keeps its colour and the others fade.
+    const anyPick = [...marks.values()].includes('pick');
+    if (contOn) for (const f of feats) {
+      ctx.beginPath(); path(f);
+      ctx.fillStyle = (LAND[f.c.cont] || '#ddd') + (marks.get(f.id) === 'pick' ? 'ff' : anyPick ? '40' : 'cc'); ctx.fill();
+    }
     for (const [id, m] of marks) {
       const f = byId(id);
       if (!f) continue;
       ctx.beginPath(); path(f);
-      if (m === 'found') { ctx.strokeStyle = 'rgba(255,214,90,0.9)'; ctx.lineWidth = 1.6; ctx.stroke(); continue; }
+      if (m === 'pick') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); continue; }
       ctx.fillStyle = (MARK[m] || '#fff') + '99'; ctx.fill();
       ctx.strokeStyle = m === 'target' ? '#fff' : MARK[m]; ctx.lineWidth = 2.5; ctx.stroke();
     }
@@ -156,7 +166,7 @@ export function createGlobe({ onTap, size = 520, controls = true, detailed = fal
       ctx.fillStyle = 'rgba(253,224,71,0.28)'; ctx.fill();
       ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
     }
-    if (zoom >= 1.5) drawNames();
+    if (contOn) drawContNames(); else if (zoom >= 1.5) drawNames();
     ringSmallMarks();
     drawSpot();
     if (labelId) drawLabel(labelId);
@@ -183,6 +193,23 @@ export function createGlobe({ onTap, size = 520, controls = true, detailed = fal
       taken.push(box);
       ctx.strokeStyle = 'rgba(15,23,42,0.75)'; ctx.lineWidth = 3.5; ctx.strokeText(f.c.name, x, y);
       ctx.fillStyle = '#fff'; ctx.fillText(f.c.name, x, y);
+    }
+    ctx.textAlign = 'start';
+  }
+
+  /* Big continent names, so children can see where each one is. */
+  function drawContNames() {
+    const fs = Math.round(Math.min(26, 15 + zoom * 3));
+    ctx.font = `700 ${fs}px Fredoka, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    for (const [id, ll] of Object.entries(CONT_AT)) {
+      if (!visible(ll)) continue;
+      const name = CONTINENTS[id] || 'Antarctica';
+      const half = ctx.measureText(name).width / 2 + 4;
+      const [px, y] = proj(ll);
+      const x = Math.max(half, Math.min(w - half, px)); // names near the edge stay whole
+      ctx.strokeStyle = 'rgba(15,23,42,0.8)'; ctx.lineWidth = 5; ctx.strokeText(name, x, y);
+      ctx.fillStyle = '#fff'; ctx.fillText(name, x, y);
     }
     ctx.textAlign = 'start';
   }
@@ -340,6 +367,7 @@ export function createGlobe({ onTap, size = 520, controls = true, detailed = fal
     clearMarks() { marks.clear(); draw(); },
     label(id) { labelId = id; draw(); },
     spot(ll) { spotLL = ll; draw(); },
+    continents(on) { contOn = on; draw(); },
     autoSpin(on) { spin = on; },
     zoom: setZoom,
     look(name) { earth?.setLook(name); },
