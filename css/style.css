@@ -1438,3 +1438,8 @@ body[data-theme="eid"] .subject-card { box-shadow: 0 0 0 3px #fbbf24, 0 8px 18px
 .puzzle-pick.sets { grid-template-columns: repeat(3, 1fr); }
 .puzzle-thumb { position: relative; }
 .puzzle-set-name { position: absolute; left: 0; right: 0; bottom: 0; padding: .5rem; background: #000a; color: #fff; font-weight: 700; font-size: 1.3rem; }
+/* Bigger jigsaw pictures so children can see them before choosing (Adz, Dec 2026):
+   4 across for the older sets, 3 across for the 3-year-old (the list scrolls). */
+.puzzle-pick.big { width: 100%; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.puzzle-pick.big.little { grid-template-columns: repeat(3, 1fr); }
+@media (orientation: portrait) { .puzzle-pick.big, .puzzle-pick.big.little { grid-template-columns: repeat(3, 1fr); } }
