@@ -187,16 +187,17 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   if (/\.(mp3|wav|png|jpe?g|webp|woff2?|ttf)$/i.test(url.pathname)) {
-    const fresh = () => fetch(req).then(res => {
-      if (res.ok && res.status === 200) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+    // Always fetch and save the whole file. Sound asks for parts of it (see part() below).
+    const fresh = () => fetch(req.url).then(res => {
+      if (res.ok && res.status === 200) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req.url, copy)); }
       return res;
     });
     // Pictures: show the saved copy straight away, and quietly fetch a newer one for next time.
     const isPicture = /\.(png|jpe?g|webp)$/i.test(url.pathname);
-    e.respondWith(caches.match(req).then(hit => {
+    e.respondWith(caches.match(req.url).then(hit => {
       if (hit && isPicture) e.waitUntil(fresh().catch(() => {}));
       return hit || fresh();
-    }));
+    }).then(res => part(req, res)));
     return;
   }
   e.respondWith(fetch(req).then(res => {
@@ -204,3 +205,23 @@ self.addEventListener('fetch', e => {
     return res;
   }).catch(() => caches.match(req).then(hit => hit || caches.match('./'))));
 });
+
+/* iPads and iPhones ask for sound a part at a time ("Range") and will not play
+   an answer that sends the whole file, so cut out the part they asked for. */
+async function part(req, res) {
+  const m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get('range') || '');
+  if (!m || res.status !== 200) return res;
+  const buf = await res.arrayBuffer();
+  const size = buf.byteLength, start = Number(m[1]);
+  if (start >= size) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  const end = m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  return new Response(buf.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': res.headers.get('Content-Type') || 'application/octet-stream',
+      'Content-Range': `bytes ${start}-${end}/${size}`,
+      'Content-Length': String(end - start + 1),
+      'Accept-Ranges': 'bytes',
+    },
+  });
+}
