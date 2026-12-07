@@ -41,6 +41,7 @@ html, body {
   font-family: "Fredoka", "Segoe UI", Roboto, "Noto Sans", system-ui, sans-serif;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none; /* iPad: no "Save image" pop-up on a long press */
   overscroll-behavior: none;
 }
 

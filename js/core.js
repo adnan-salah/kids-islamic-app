@@ -194,9 +194,26 @@ export function speakThen(lines, minMs = 1200) {
     setTimeout(r, Math.max(400, minMs - (performance.now() - t0)))));
 }
 
+/* iPad and iPhone: no sound is allowed until a finger has touched the screen.
+   On each touch, wake the voice player, the tone maker and the tablet voice,
+   so sounds started later (after a pause or an animation) still play. */
+let audioCtx = null;
+const SILENCE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
+let unlocked = false;
+function unlockSound() {
+  try {
+    audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state !== 'running') audioCtx.resume();
+  } catch { /* no Web Audio: tones are skipped */ }
+  if (unlocked) return;
+  unlocked = true;
+  if (clipPlayer.paused) { clipPlayer.src = SILENCE; clipPlayer.play().catch(() => {}); }
+  if ('speechSynthesis' in window && !speechSynthesis.speaking) speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+}
+for (const type of ['touchend', 'click']) document.addEventListener(type, unlockSound, { capture: true, passive: true });
+
 /* ---------- Sounds ----------
    Gentle tones made with the Web Audio API, so there are no sound files. */
-let audioCtx = null;
 function tone(freq, start, length, type = 'sine', volume = 0.18) {
   audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
   const t = audioCtx.currentTime + start;
