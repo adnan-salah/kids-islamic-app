@@ -167,6 +167,7 @@ const CORE = [
   'js/levels.js',
   'js/quiz.js',
   'js/stats.js',
+  'js/nesa.js',
   'vendor/d3-geo.js',
   'img/icons/icon-192.png',
 ];

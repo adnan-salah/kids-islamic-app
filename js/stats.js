@@ -7,18 +7,21 @@
      - how many questions and how accurate, this week vs last week
      - each subject and game, so a parent can see where a child struggles
      - the questions missed most often
+   Each answer is also counted against the NSW syllabus outcome it
+   practises (child.stats.codes, see nesa.js), for the School topics page.
    Saved inside the child (child.stats), on this tablet only.
    ========================================================= */
 import { saveState } from './core.js';
+import { codeFor } from './nesa.js';
 
 const KEEP_DAYS = 180;      // older days are dropped
 const KEEP_MISSES = 40;     // per game
 
-let current = null;         // { child, game, state }
+let current = null;         // { child, game, state, stage }
 
-/** Called when a game starts and when it ends (null). */
-export function trackGame(child, game, state) {
-  current = child && game && !game.noStats ? { child, game, state } : null;
+/** Called when a game starts and when it ends (null). stage: the NESA stage of the content played. */
+export function trackGame(child, game, state, stage) {
+  current = child && game && !game.noStats ? { child, game, state, stage } : null;
   if (current) bump(0, 0, 1);
 }
 
@@ -50,6 +53,13 @@ function questionOnScreen() {
 document.addEventListener('answer', e => {
   if (!current) return;
   const { ok, info } = e.detail;
+  const code = codeFor(current.game.id, current.stage, info?.q || questionOnScreen());
+  if (code) {
+    const codes = (statsOf(current.child).codes ??= {});
+    const c = (codes[code] ??= [0, 0, '']); // [right, wrong, last day]
+    c[ok ? 0 : 1]++;
+    c[2] = dayKey();
+  }
   if (ok) bump(1, 0, 0);
   else {
     bump(0, 1, 0);
