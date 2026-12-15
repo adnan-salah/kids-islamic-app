@@ -8,7 +8,7 @@ import { loadState, saveState, resetState, speak, stopSpeech, sayFirst, usePrais
 import { GAMES, SUBJECTS } from './games/index.js';
 import { WOODS_BANDS, woodsBand, ageFrom } from './games/woods/bands.js';
 import { kasem, kasemSays, buddy, confetti, recordPlay, streakOf, gamesToday, chestReady, chestOpenedToday, openChest, GAMES_FOR_CHEST, CHEST_STARS, TREASURES } from './fun.js';
-import { mathsLevelOf, MATHS_LEVELS } from './games/maths.js';
+import { mathsLevelOf, mathsStage, MATHS_LEVELS } from './games/maths.js';
 import { trackGame, totals, daysAgo, today, missedSince } from './stats.js';
 import { OUTCOMES, SUBJECT_NAMES, STAGE_NAMES, COVERED, codesAt, targetStage } from './nesa.js';
 import { levelOf, levelProgress, tierOf, tierInfo, titleFor, subjectLevel, starsIn, checkLevels, pendingRewards, rewardFor, DEFAULT_REWARDS, LEVELS_PER_TIER, starsForLevel } from './levels.js';
@@ -684,10 +684,9 @@ function mathsBand(child, subject, gameId) {
 /* The NSW syllabus stage of the content a game is giving (see nesa.js):
    Maths by the child's maths level, everything else by the version played.
    A game without that version plays its hardest one. */
-const MATHS_STAGE = { 2: '1', 3: '2', 4: '2', 5: '3' };
 function contentStage(child, subject, game, band) {
   if (band === 'little') return 'E';
-  if (subject.id === 'maths') return MATHS_STAGE[mathsLevelOf(child)];
+  if (subject.id === 'maths') return mathsStage(child);
   const b = game.bands?.includes(band) ? band : game.bands?.at(-1) ?? band;
   return b === 'little' ? 'E' : b === 'explorer' ? '1' : '3';
 }

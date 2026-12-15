@@ -12,6 +12,8 @@
    Islam, life skills, riddles and art games have no NESA code.
    ========================================================= */
 
+import { TOPIC_CODES } from './games/topic-bank.js';
+
 export const SUBJECT_NAMES = { EN: '📚 English', MA: '🔢 Maths', ST: '🔬 Science & Technology', HS: '🌍 Geography & History (HSIE)' };
 export const STAGE_NAMES = { E: 'Early Stage 1 (Kindergarten)', 1: 'Stage 1 (Years 1–2)', 2: 'Stage 2 (Years 3–4)', 3: 'Stage 3 (Years 5–6)' };
 
@@ -263,7 +265,7 @@ const MATHS_TOPICS = {
 /* Every code some game really records, to tell "not started" from "not in the app yet". */
 const SAMPLES = ['plural', 'synonym', 'noun', 'spell the word', 'put the words in the right order', 'story',
   'rhyme', 'silent letter', 'which starts with b'];
-export const COVERED = new Set();
+export const COVERED = new Set(TOPIC_CODES); // the maths topic games name their own outcomes
 for (const [s, topics] of Object.entries(MATHS_TOPICS)) for (const t of topics) COVERED.add(`${pre('MA', s)}-${MATHS[t][s]}`);
 for (const id of Object.keys(GAMES)) {
   if (GAMES[id] === mathsCode) continue;

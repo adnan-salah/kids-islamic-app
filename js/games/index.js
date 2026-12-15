@@ -17,6 +17,7 @@ import pillars from './pillars.js';
 import letters from './letters.js';
 import maths from './maths.js';
 import sports from './sports.js';
+import { measure, mapmaker, graphs, shapes, fractions } from './maths-topics.js';
 import jigsaw from './jigsaw.js';
 import woods from './woods/index.js';
 import words from './words.js';
@@ -50,7 +51,7 @@ export const SUBJECTS = [
   // Not for the youngest (both games are explorer and champion only), so her screen stays at nine cards.
   { id: 'brain', name: 'Brain games', emoji: '🦉', bg: 'fun', games: [riddles, teasers] },
   { id: 'english', name: 'English', emoji: '📚', games: [sounds, words, grammar, storytime] },
-  { id: 'maths', name: 'Maths', emoji: '🔢', games: [maths, sports, clock] },
+  { id: 'maths', name: 'Maths', emoji: '🔢', games: [maths, sports, clock, measure, mapmaker, graphs, shapes, fractions] },
   { id: 'geo', name: 'Geography', emoji: '🌍', games: [globe, flags, worldQuiz] },
   { id: 'world', name: 'Science & nature', emoji: '🔬', games: [world, experiments, sorting] },
   { id: 'life', name: 'Life skills', emoji: '🏡', games: [house, manners, safety, lunchbox, shop] },

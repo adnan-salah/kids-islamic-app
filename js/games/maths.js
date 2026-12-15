@@ -194,6 +194,8 @@ export default {
    1 Little Stars, 2 Year 2-3, 3 Year 3-4, 4 Year 4-5, 5 Year 5-6.
    Two perfect games in a row: up a level. Two hard games (3 mistakes,
    or out of hearts): down a level. */
+/* The NSW syllabus stage of each maths level (see nesa.js). */
+export const mathsStage = child => ({ 1: 'E', 2: '1', 3: '2', 4: '2', 5: '3' })[mathsLevelOf(child)];
 export const MATHS_LEVELS = { 2: 'Year 2-3', 3: 'Year 3-4', 4: 'Year 4-5', 5: 'Year 5-6' };
 export function mathsLevelOf(child) {
   if (child.band === 'little') return 1;

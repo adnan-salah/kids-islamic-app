@@ -168,6 +168,8 @@ const CORE = [
   'js/quiz.js',
   'js/stats.js',
   'js/nesa.js',
+  'js/games/topic-bank.js',
+  'js/games/maths-topics.js',
   'vendor/d3-geo.js',
   'img/icons/icon-192.png',
 ];

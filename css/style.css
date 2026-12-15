@@ -1100,6 +1100,9 @@ body[data-bg="geo"] { background-image: linear-gradient(#fff3, #fff8), url(../im
   .tile-grid:has(> :nth-child(5)) .tile { min-height: 0; height: clamp(9rem, calc((100dvh - 16rem) / 2), 15rem); padding: .8rem 1rem; gap: .3rem; }
   .tile-grid:has(> :nth-child(5)) .tile .emoji { font-size: 4rem; }
   .tile-grid:has(> :nth-child(5)) .tile .label { font-size: 1.6rem; }
+  /* Seven or eight games (Maths, Islam): two rows of four. */
+  .tile-grid:has(> :nth-child(7)) { grid-template-columns: repeat(4, 1fr); }
+  .tile-grid:has(> :nth-child(7)) .tile .label { font-size: 1.35rem; line-height: 1.15; }
 }
 
 /* ---------- A wrong answer teaches ---------- */
@@ -1433,3 +1436,13 @@ body[data-theme="eid"] .subject-card { box-shadow: 0 0 0 3px #fbbf24, 0 8px 18px
 .puzzle-pick.big.little { grid-template-columns: repeat(3, 1fr); }
 @media (orientation: portrait) { .puzzle-pick.big, .puzzle-pick.big.little { grid-template-columns: repeat(3, 1fr); } }
 .report tr.not-yet td { color: var(--soft); }
+
+/* Pictures drawn for the maths topic games (js/games/topic-bank.js). */
+.topic-pic-box { display: flex; justify-content: center; }
+.topic-pic { width: auto; height: 36vh; max-width: min(40rem, 92vw); filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .12)); }
+/* On a landscape tablet the answers sit in one row, so the picture can be big. */
+@media (orientation: landscape) and (min-width: 1000px) {
+  .stage:has(.topic-pic) .options { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+  .stage:has(.topic-pic) .option { font-size: 1.35rem; padding: .8rem .6rem; min-height: 5rem; }
+  .topic-pic { height: min(46vh, 26rem); }
+}
