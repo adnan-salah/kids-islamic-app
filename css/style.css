@@ -1432,3 +1432,4 @@ body[data-theme="eid"] .subject-card { box-shadow: 0 0 0 3px #fbbf24, 0 8px 18px
 .puzzle-pick.big { width: 100%; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
 .puzzle-pick.big.little { grid-template-columns: repeat(3, 1fr); }
 @media (orientation: portrait) { .puzzle-pick.big, .puzzle-pick.big.little { grid-template-columns: repeat(3, 1fr); } }
+.report tr.not-yet td { color: var(--soft); }

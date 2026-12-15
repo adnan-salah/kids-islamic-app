@@ -10,6 +10,7 @@ import { WOODS_BANDS, woodsBand, ageFrom } from './games/woods/bands.js';
 import { kasem, kasemSays, buddy, confetti, recordPlay, streakOf, gamesToday, chestReady, chestOpenedToday, openChest, GAMES_FOR_CHEST, CHEST_STARS, TREASURES } from './fun.js';
 import { mathsLevelOf, MATHS_LEVELS } from './games/maths.js';
 import { trackGame, totals, daysAgo, today, missedSince } from './stats.js';
+import { OUTCOMES, SUBJECT_NAMES, STAGE_NAMES, COVERED, codesAt, targetStage } from './nesa.js';
 import { levelOf, levelProgress, tierOf, tierInfo, titleFor, subjectLevel, starsIn, checkLevels, pendingRewards, rewardFor, DEFAULT_REWARDS, LEVELS_PER_TIER, starsForLevel } from './levels.js';
 
 const app = document.getElementById('app');
@@ -552,13 +553,14 @@ function playGame(childId, gameId) {
     game.noBuddy ? null : buddy(),
   ].filter(Boolean));
 
-  trackGame(child, game, state);
+  const band = playBand(child, subject, game);
+  trackGame(child, game, state, contentStage(child, subject, game, band));
   if (!game.noFit) fitStage(root);
   if (child.band === 'little') sayFirst(game.title); // she can't read the tile
   game.start({
     root,
     child,
-    band: playBand(child, subject, game),
+    band,
     harder: subject.id === 'maths' && child.band !== 'little' && mathsLevelOf(child) === 3,
     finish(stars, message) {
       if (finished) return; // child left the game early
@@ -677,6 +679,17 @@ function showLost(childId, gameId) {
 function mathsBand(child, subject, gameId) {
   if (subject.id === 'maths' && child.band !== 'little' && gameId !== 'maths') return mathsLevelOf(child) >= 4 ? 'champion' : 'explorer';
   return child.band;
+}
+
+/* The NSW syllabus stage of the content a game is giving (see nesa.js):
+   Maths by the child's maths level, everything else by the version played.
+   A game without that version plays its hardest one. */
+const MATHS_STAGE = { 2: '1', 3: '2', 4: '2', 5: '3' };
+function contentStage(child, subject, game, band) {
+  if (band === 'little') return 'E';
+  if (subject.id === 'maths') return MATHS_STAGE[mathsLevelOf(child)];
+  const b = game.bands?.includes(band) ? band : game.bands?.at(-1) ?? band;
+  return b === 'little' ? 'E' : b === 'explorer' ? '1' : '3';
 }
 
 /* Every other subject moves each older child between the Explorer and
@@ -858,6 +871,7 @@ function showParent() {
       return el('div', { class: 'parent-row' },
         avatarBtn, file, name, band, maths, el('label', { class: 'note' }, 'Born ', birth), woodsSel, emojiBtn,
         el('button', { class: 'big-btn small-btn', onclick: () => showProgress(child.id) }, '📊 Progress'),
+        el('button', { class: 'big-btn small-btn', onclick: () => showTopics(child.id) }, '🏫 School topics'),
         el('span', { class: 'note' }, `⭐ ${child.stars} · Level ${levelOf(child.stars)}`));
     })),
     rewardsPanel(),
@@ -978,6 +992,59 @@ function showProgress(childId) {
     ),
     el('p', { class: 'note' }, 'Counts every right answer and every mistake in games with questions (not colouring, drawing, jigsaw or memory). Kept on this tablet only.'),
     summary, focus, table, weekly, missedBox,
+  );
+  app.scrollTop = 0; window.scrollTo(0, 0);
+}
+
+/* ---------- School topics (parent area) ----------
+   Every NSW syllabus outcome at one stage, with how this child is going
+   in it, from the answers stats.js counted per outcome code (nesa.js).
+   Opens at the stage the child should be working at (1-2 years ahead). */
+function showTopics(childId, stage) {
+  const child = findChild(childId);
+  const target = targetStage(child, ageFrom(child.birth));
+  stage ??= target;
+  const codes = child.stats?.codes || {};
+  const status = code => {
+    const [r, w] = codes[code] || [0, 0];
+    if (!COVERED.has(code) && !(r + w)) return ['none', 'Not in the app yet'];
+    if (!(r + w)) return ['grey', 'Not started'];
+    const p = pct(r, w);
+    return r + w < 10 ? ['grey', 'Started'] : p >= 85 ? ['green', 'Strong'] : p >= 70 ? ['yellow', 'Getting there'] : ['red', 'Needs help'];
+  };
+  const row = code => {
+    const [r, w] = codes[code] || [0, 0];
+    const [cls, word] = status(code);
+    return el('tr', { class: cls === 'none' ? 'not-yet' : '' },
+      el('td', {}, OUTCOMES[code], el('div', { class: 'note' }, code)),
+      el('td', {}, cls === 'none' ? null : el('span', { class: `light ${cls}`, 'aria-hidden': 'true' }), word),
+      el('td', {}, String(r + w)),
+      el('td', {}, r + w ? `${pct(r, w)}%` : '–'));
+  };
+  const head = () => el('thead', {}, el('tr', {}, ...['Outcome', 'Status', 'Answers', 'Right'].map(h => el('th', {}, h))));
+  const tables = Object.entries(SUBJECT_NAMES).map(([subj, name]) => {
+    const list = codesAt(subj, stage);
+    const inApp = list.filter(c => COVERED.has(c)).length;
+    return el('div', { class: 'parent-row report-box' },
+      el('h2', {}, name),
+      el('p', { class: 'note' }, `${inApp} of ${list.length} outcomes are in the app so far.`),
+      el('table', { class: 'report' }, head(), el('tbody', {}, list.map(row))));
+  });
+  // Outcomes practised at other stages (e.g. harder games than the target).
+  const others = Object.keys(codes).filter(c => OUTCOMES[c] && !codesAt(c.slice(0, 2), stage).includes(c)).sort();
+  const otherBox = others.length ? el('div', { class: 'parent-row report-box' },
+    el('h2', {}, '➕ Also practised at other stages'),
+    el('table', { class: 'report' }, head(), el('tbody', {}, others.map(row)))) : null;
+  const stageBtns = el('div', { class: 'row' }, ['E', '1', '2', '3'].map(id => [id, STAGE_NAMES[id]]).map(([id, label]) =>
+    el('button', { class: `big-btn small-btn ${id === stage ? '' : 'secondary'}`, 'aria-pressed': String(id === stage), onclick: () => showTopics(childId, id) },
+      id === target ? `${label} ⭐` : label)));
+  app.replaceChildren(
+    el('div', { class: 'topbar' },
+      el('button', { class: 'icon-btn', 'aria-label': 'Back', onclick: showParent }, '⬅️'),
+      el('h1', {}, `🏫 ${child.name}'s school topics`),
+    ),
+    el('p', { class: 'note' }, `Linked to the NSW syllabus (NESA). ⭐ marks the stage ${child.name} should be working at, 1–2 years ahead of their age${child.birth ? '' : ' (add a birth month above for a better guess)'}. Counted from answers given since this page was added, on this tablet only.`),
+    stageBtns, ...tables, otherBox,
   );
   app.scrollTop = 0; window.scrollTo(0, 0);
 }
