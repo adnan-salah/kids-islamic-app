@@ -23,6 +23,21 @@ export const DUAS = [
   { id: 'toiletOut', emoji: '🧼', when: 'Coming out of the toilet', dua: 'Ghufranak', meaning: 'I ask You for forgiveness.' },
   { id: 'masjid', emoji: '🕌', when: 'Going into the masjid', dua: 'Allahummaf-tah li abwaba rahmatik', meaning: 'O Allah, open the doors of Your mercy for me.' },
   { id: 'parents', emoji: '👨‍👩‍👧', when: 'For Mum and Dad', dua: 'Rabbir-hamhuma kama rabbayani saghira', meaning: 'My Lord, have mercy on them, as they cared for me when I was small. (Quran 17:24)' },
+  // Added 2026-12-15 (tablet voice, not recorded yet).
+  { id: 'thanks', emoji: '🎁', when: 'When someone helps you', dua: 'Jazak Allahu khayran', meaning: 'May Allah reward you with good.', little: true },
+  { id: 'salam', emoji: '👋', when: 'When you meet someone', dua: 'As-salamu ‘alaykum', meaning: 'Peace be upon you. They reply: Wa ‘alaykumus-salam, and upon you be peace.', little: true },
+  { id: 'knowledge', emoji: '📚', when: 'Before learning', dua: 'Rabbi zidni ‘ilma', meaning: 'My Lord, increase me in knowledge. (Quran 20:114)' },
+  { id: 'rain', emoji: '🌧️', when: 'When it rains', dua: 'Allahumma sayyiban nafi‘a', meaning: 'O Allah, make it a rain that brings good.' },
+  { id: 'angry', emoji: '😤', when: 'When you feel angry', dua: 'A‘udhu billahi minash-shaytanir-rajim', meaning: 'I seek safety with Allah from Shaytan, the outcast.' },
+  { id: 'travel', emoji: '🚗', when: 'Getting in the car', dua: 'Subhanal-ladhi sakh-khara lana hadha wa ma kunna lahu muqrinin, wa inna ila Rabbina lamunqalibun', meaning: 'Glory to Him who gave us this to ride. We could not have done it ourselves, and to our Lord we will return. (Quran 43:13-14)' },
+  { id: 'masjidOut', emoji: '🚶', when: 'Leaving the masjid', dua: 'Allahumma inni as’aluka min fadlik', meaning: 'O Allah, I ask You for Your bounty.' },
+  { id: 'wudu', emoji: '💧', when: 'After wudu', dua: 'Ash-hadu an la ilaha illallahu wahdahu la sharika lah, wa ash-hadu anna Muhammadan ‘abduhu wa rasuluh', meaning: 'I bear witness that no one deserves worship except Allah alone, with no partner, and I bear witness that Muhammad is His servant and Messenger.' },
+  { id: 'sick', emoji: '🤒', when: 'Visiting someone sick', dua: 'La ba’sa, tahurun in sha Allah', meaning: 'No harm. It is a cleansing, if Allah wills.' },
+  { id: 'hard', emoji: '💪', when: 'When something is hard', dua: 'Hasbunallahu wa ni‘mal-wakil', meaning: 'Allah is enough for us, and He is the best to trust. (Quran 3:173)' },
+  { id: 'ease', emoji: '🗝️', when: 'Before a test or a big task', dua: 'Rabbish-rah li sadri, wa yassir li amri', meaning: 'My Lord, open my heart for me and make my task easy for me. (Quran 20:25-26)' },
+  { id: 'bothWorlds', emoji: '🌍', when: 'Asking for good', dua: 'Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina ‘adhaban-nar', meaning: 'Our Lord, give us good in this world and good in the next, and protect us from the punishment of the Fire. (Quran 2:201)' },
+  { id: 'iftar', emoji: '🌙', when: 'Breaking the fast', dua: 'Dhahabadh-dhama’u wabtallatil-‘uruqu wa thabatal-ajru in sha Allah', meaning: 'The thirst is gone, the veins are wet again, and the reward is sure, if Allah wills.' },
+  { id: 'sorry', emoji: '🤍', when: 'After a mistake', dua: 'Astaghfirullah', meaning: 'I ask Allah to forgive me.', little: true },
 ];
 
 const GOAL = 3; // duas to learn in one round

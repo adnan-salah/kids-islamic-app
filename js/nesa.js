@@ -13,6 +13,7 @@
    ========================================================= */
 
 import { TOPIC_CODES } from './games/topic-bank.js';
+import { BANK_CODES } from './games/banks.js';
 
 export const SUBJECT_NAMES = { EN: '📚 English', MA: '🔢 Maths', ST: '🔬 Science & Technology', HS: '🌍 Geography & History (HSIE)' };
 export const STAGE_NAMES = { E: 'Early Stage 1 (Kindergarten)', 1: 'Stage 1 (Years 1–2)', 2: 'Stage 2 (Years 3–4)', 3: 'Stage 3 (Years 5–6)' };
@@ -265,7 +266,7 @@ const MATHS_TOPICS = {
 /* Every code some game really records, to tell "not started" from "not in the app yet". */
 const SAMPLES = ['plural', 'synonym', 'noun', 'spell the word', 'put the words in the right order', 'story',
   'rhyme', 'silent letter', 'which starts with b'];
-export const COVERED = new Set(TOPIC_CODES); // the maths topic games name their own outcomes
+export const COVERED = new Set([...TOPIC_CODES, ...BANK_CODES]); // the topic games and question banks name their own outcomes
 for (const [s, topics] of Object.entries(MATHS_TOPICS)) for (const t of topics) COVERED.add(`${pre('MA', s)}-${MATHS[t][s]}`);
 for (const id of Object.keys(GAMES)) {
   if (GAMES[id] === mathsCode) continue;
@@ -282,4 +283,15 @@ export const codesAt = (subj, stage) => Object.keys(OUTCOMES).filter(c => c.star
 export function targetStage(child, age) {
   if (age == null) return child.band === 'little' ? 'E' : child.band === 'champion' ? '3' : child.older ? '2' : '1';
   return age <= 4 ? 'E' : age <= 6 ? '1' : age <= 8 ? '2' : '3';
+}
+
+/** The stage of content to give a child in a game with one question bank per stage
+    (see games/bank-games.js). band is the version the app chose for this game: it is
+    one step up or down from the child's own when a subject has adjusted itself. */
+export function stageOf(child, band) {
+  if (child.band === 'little' || band === 'little') return 'E';
+  const base = child.band === 'champion' ? 3 : child.older ? 2 : 1;
+  const usual = child.band === 'champion' || child.older ? 'champion' : 'explorer';
+  const step = band === usual ? 0 : band === 'champion' ? 1 : -1;
+  return String(Math.max(1, Math.min(3, base + step)));
 }

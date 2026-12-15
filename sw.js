@@ -170,6 +170,10 @@ const CORE = [
   'js/nesa.js',
   'js/games/topic-bank.js',
   'js/games/maths-topics.js',
+  'js/games/bank-games.js',
+  'js/games/banks.js',
+  'js/games/curriculum-games.js',
+  'js/games/english-bank.js',
   'vendor/d3-geo.js',
   'img/icons/icon-192.png',
 ];

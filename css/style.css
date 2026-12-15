@@ -1204,6 +1204,13 @@ body.calm .sort-bin.hint { animation: none; }
   .stage .tile-grid:has(> :nth-child(7)) .tile .emoji { font-size: 2.6rem; }
   .stage .tile-grid:has(> :nth-child(7)) .tile .label { font-size: 1.15rem; line-height: 1.15; }
   .stage .tile-grid:has(> :nth-child(7)) .surah-ar { font-size: 1.7rem; line-height: 1.4; }
+  /* Long pick lists (25 surahs, 24 duas): seven across, four rows, still one screen. */
+  .stage .tile-grid:has(> :nth-child(16)) { grid-template-columns: repeat(7, 1fr); gap: .6rem; }
+  .stage .tile-grid:has(> :nth-child(16)) .tile { height: clamp(5rem, calc((100dvh - 19.5rem) / 4), 8rem); padding: .3rem .4rem; }
+  .stage .tile-grid:has(> :nth-child(16)) .tile .emoji { font-size: 1.7rem; line-height: 1; }
+  .stage .tile-grid:has(> :nth-child(16)) .tile .label { font-size: .98rem !important; line-height: 1.1; }
+  .stage .tile-grid:has(> :nth-child(16)) .tile .sub { font-size: .8rem; }
+  .stage .tile-grid:has(> :nth-child(16)) .surah-ar { font-size: 1.45rem; line-height: 1.5; }
   .colour-pick, .puzzle-pick { grid-template-columns: repeat(6, 1fr); gap: .8rem; width: min(100%, calc((100dvh - 15rem) * 3 + 4rem)); align-self: center; }
   .stage:has(.globe-wrap, .tile-grid) .kasem-says .kasem { width: 4.4rem; }
   .stage .tile-grid:not(:has(> :nth-child(4))) .tile .label { font-size: 1.5rem; white-space: nowrap; }
@@ -1445,4 +1452,11 @@ body[data-theme="eid"] .subject-card { box-shadow: 0 0 0 3px #fbbf24, 0 8px 18px
   .stage:has(.topic-pic) .options { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
   .stage:has(.topic-pic) .option { font-size: 1.35rem; padding: .8rem .6rem; min-height: 5rem; }
   .topic-pic { height: min(46vh, 26rem); }
+}
+
+/* A short text to read before answering (js/games/bank-games.js). */
+.passage { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: .9rem 1.2rem; font-size: clamp(1.05rem, 2.4vh, 1.35rem); line-height: 1.45; font-weight: 600; text-align: left; max-width: 60rem; margin: 0 auto; white-space: pre-line; }
+@media (orientation: landscape) and (min-width: 1000px) {
+  .stage:has(.passage) .options { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+  .stage:has(.passage) .option { font-size: 1.25rem; padding: .7rem .6rem; min-height: 4.5rem; }
 }
