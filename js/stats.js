@@ -53,7 +53,9 @@ function questionOnScreen() {
 document.addEventListener('answer', e => {
   if (!current) return;
   const { ok, info } = e.detail;
-  const code = codeFor(current.game.id, current.stage, info?.q || questionOnScreen());
+  // A question can name its own outcome (quiz.js); otherwise work it out from the game and the words.
+  const code = document.querySelector('.stage .prompt')?.dataset.nesa
+    || codeFor(current.game.id, current.stage, info?.q || questionOnScreen());
   if (code) {
     const codes = (statsOf(current.child).codes ??= {});
     const c = (codes[code] ??= [0, 0, '']); // [right, wrong, last day]

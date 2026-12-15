@@ -13,6 +13,7 @@
        answer:  'A',               // the right label
        optionClass: 'CSS class for option buttons' (optional),
        explain: 'Said after a right answer' (optional),
+       code:    'NSW syllabus outcome it practises' (optional, see nesa.js),
      }]
      onDone(mistakes) is called after the last question.
    A wrong answer:
@@ -45,7 +46,7 @@ export function runQuiz(root, questions, onDone, { shuffleOptions = true } = {})
       return b;
     }));
     root.replaceChildren(...[
-      el('div', { class: 'prompt' },
+      el('div', { class: 'prompt', 'data-nesa': q.code },
         el('button', { class: 'icon-btn', 'aria-label': 'Say it again', onclick: () => speak(voice) }, '🔊'),
         el('p', {}, q.prompt)),
       q.picNode ? el('div', { class: 'question-pic' }, q.picNode)
