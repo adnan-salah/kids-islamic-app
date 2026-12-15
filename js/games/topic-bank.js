@@ -791,3 +791,43 @@ export function makeQuestions(gameId, stage, n) {
   }
   return out;
 }
+
+/* ---------- Code Bot (science and technology: algorithms) ---------- */
+const TREATS = [['🍎', 'apple'], ['⭐', 'star'], ['🔑', 'key'], ['🎁', 'present'], ['🌸', 'flower'], ['🍪', 'biscuit'], ['💎', 'gem'], ['🎈', 'balloon']];
+const DIRS = [[0, 1, '➡️'], [0, -1, '⬅️'], [-1, 0, '⬆️'], [1, 0, '⬇️']];
+const BOT_CODE = { E: 'STE-DDT-01', 1: 'ST1-DDT-01', 2: 'ST2-DDT-02', 3: 'ST3-DDT-02' };
+/* The robot follows arrows on a grid; the older stages use "repeat" loops.
+   Which treat does it reach? Used by the Code Bot game through bank-games.js. */
+export function codeBot(stage) {
+  const size = { E: 3, 1: 4, 2: 4, 3: 5 }[stage];
+  for (;;) {
+    const loop = stage === '2' || stage === '3';
+    const body = Array.from({ length: loop ? 2 : stage === 'E' ? 2 : rand(3, 4) }, () => pick(DIRS));
+    const reps = loop ? rand(2, stage === '3' ? 3 : 2) : 1;
+    const tail = stage === '3' ? [pick(DIRS)] : [];
+    const moves = [...Array.from({ length: reps }, () => body).flat(), ...tail];
+    let r = rand(0, size - 1), c = rand(0, size - 1);
+    const start = [r, c], seen = new Set([`${r},${c}`]);
+    const ok = moves.every(([dr, dc]) => {
+      r += dr; c += dc;
+      const key = `${r},${c}`;
+      if (r < 0 || c < 0 || r >= size || c >= size || seen.has(key)) return false;
+      return seen.add(key);
+    });
+    if (!ok || (loop && body[0] === body[1])) continue;
+    const n = stage === 'E' ? 3 : 4, treats = some(TREATS, n);
+    const free = shuffle(Array.from({ length: size * size }, (_, i) => [Math.floor(i / size), i % size])
+      .filter(([a, b]) => !(a === r && b === c) && !(a === start[0] && b === start[1])));
+    const cells = Array.from({ length: size }, () => Array(size).fill(''));
+    cells[start[0]][start[1]] = '🤖';
+    cells[r][c] = treats[0][0];
+    treats.slice(1).forEach((t, i) => { cells[free[i][0]][free[i][1]] = t[0]; });
+    const arrows = list => list.map(m => m[2]).join(' ');
+    const prompt = loop
+      ? `Repeat ${reps} times: ${arrows(body)}${tail.length ? `  Then: ${arrows(tail)}` : ''}  What does the robot reach?`
+      : `Follow the arrows: ${arrows(moves)}  What does the robot reach?`;
+    return Q(BOT_CODE[stage], prompt, both(treats[0]), treats.map(both),
+      loop ? `The robot does ${arrows(body)} ${reps} times${tail.length ? `, then ${arrows(tail)}` : ''}.` : 'Move one square for each arrow.',
+      { svg: gridPic(cells, { size: 60 }), n, say: loop ? 'Follow the code. What does the robot reach?' : 'Follow the arrows. What does the robot reach?' });
+  }
+}

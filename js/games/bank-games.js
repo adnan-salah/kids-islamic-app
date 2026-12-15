@@ -30,16 +30,22 @@ export function bankGame({ id, title, emoji, done, bank, passages = {}, extra })
     start({ root, band, child, finish }) {
       const stage = stageOf(child, band);
       const n = stage === 'E' ? 6 : 10;
-      const made = extra ? extra(stage, Math.floor(n / 2)) : []; // questions made fresh, e.g. timeline order
+      // Questions made fresh each game (Code Bot grids, timeline order). Their pictures are SVG built from fixed words.
+      const made = (extra ? extra(stage, Math.floor(n / 2)) : []).map(q => {
+        if (!q.svg) return q;
+        const picNode = el('div', { class: 'topic-pic-box' });
+        picNode.innerHTML = q.svg;
+        return { ...q, picNode };
+      });
       const rows = freshPick(child, `${id}-${stage}`, rowsFor(bank, stage), n - made.length, r => r[1] + r[2]);
       const questions = [...rows.map(([code, prompt, answer, wrong, explain, pic]) => {
         const q = { code, prompt, answer, options: [answer, ...wrong].slice(0, stage === 'E' ? 3 : 4), explain };
-        if (pic?.read) q.picNode = el('div', { class: 'passage' }, passages[pic.read]);
+        if (pic?.read) { q.read = pic.read; q.picNode = el('div', { class: 'passage' }, passages[pic.read]); }
         else if (pic) q.pic = pic;
         return q;
       }), ...made].sort(() => Math.random() - 0.5);
       // Questions about the same passage stay together.
-      questions.sort((a, b) => (b.picNode?.textContent || '').localeCompare(a.picNode?.textContent || ''));
+      questions.sort((a, b) => (b.read || '').localeCompare(a.read || ''));
       runQuiz(root, questions, mistakes => finish(starsFrom(mistakes, band), done));
     },
   };
