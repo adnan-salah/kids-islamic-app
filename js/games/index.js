@@ -63,3 +63,16 @@ export const SUBJECTS = [
 ];
 
 export const GAMES = SUBJECTS.flatMap(s => s.games);
+
+/* Age check (15 Dec 2026). A game's `bands` say which age groups it has a version for.
+   These are games that have a version for a child's group but still do not suit that
+   child: too young for them, with nothing left to learn. Balloon Pop is the 3-year-old's
+   only (see its bands). To put a game back for a child, take its id out of the list. */
+const NOT_FOR = {
+  nine: ['catch', 'storytime'],            // champion
+  seven: ['house', 'sounds', 'storytime'], // the older explorer, who plays the harder versions
+  six: [],
+  three: [],
+};
+const who = child => (child.band === 'champion' ? 'nine' : child.band === 'little' ? 'three' : child.older ? 'seven' : 'six');
+export const suits = (game, child) => game.bands.includes(child.band) && !NOT_FOR[who(child)].includes(game.id);
