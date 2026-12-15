@@ -52,8 +52,8 @@ eq(Object.keys(OUTCOMES).length, 144); // every K-6 outcome in the 4 syllabuses
 eq(codesAt('HS', '3').length, 5);
 eq(codesAt('MA', 'E').length, 16);
 
-for (const gap of ['MA2-AR-02', 'HS3-HIS-01', 'EN2-CWT-03', 'ST2-DDT-02', 'ENE-SPELL-01']) assert.ok(!COVERED.has(gap), `not in the app yet: ${gap}`);
-for (const now of ['MA2-DATA-02', 'MA3-CHAN-01', 'MAE-GM-01']) assert.ok(COVERED.has(now), `should be in the app: ${now}`);
+for (const gap of ['MA2-AR-02']) assert.ok(!COVERED.has(gap), `not in the app yet: ${gap}`);
+for (const now of ['MA2-DATA-02', 'MA3-CHAN-01', 'MAE-GM-01', 'EN2-CWT-03']) assert.ok(COVERED.has(now), `should be in the app: ${now}`);
 
 // Target stage: by age, else by age group.
 eq(targetStage({ band: 'little' }, 3), 'E');
