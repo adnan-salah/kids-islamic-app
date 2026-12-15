@@ -51,7 +51,7 @@ export default {
   noFit: true, // sizes itself; touches are measured on its own surface
   title: 'Balloon Pop',
   emoji: '🎈',
-  bands: ['little', 'explorer', 'champion'],
+  bands: ['little'], // age check Dec 2026: the older children get nothing from it
 
   start(ctx) {
     const { root, band } = ctx;

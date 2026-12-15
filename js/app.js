@@ -5,7 +5,7 @@
             behind a hold-and-PIN lock.
    ========================================================= */
 import { loadState, saveState, resetState, speak, stopSpeech, sayFirst, usePraise, sfx, el, pick, shuffle, toast, englishVoices, voiceSettings, setVoice, NATURAL, askGrownUp, hasPin, setPin, clearPin, pinPad } from './core.js';
-import { GAMES, SUBJECTS } from './games/index.js';
+import { GAMES, SUBJECTS, suits } from './games/index.js';
 import { WOODS_BANDS, woodsBand, ageFrom } from './games/woods/bands.js';
 import { kasem, kasemSays, buddy, confetti, recordPlay, streakOf, gamesToday, chestReady, chestOpenedToday, openChest, GAMES_FOR_CHEST, CHEST_STARS, TREASURES } from './fun.js';
 import { mathsLevelOf, mathsStage, MATHS_LEVELS } from './games/maths.js';
@@ -207,9 +207,9 @@ function showGames(childId) {
   run = null;
   document.body.dataset.band = child.band;
   setBg('home');
-  const subjects = SUBJECTS.filter(s => s.games.some(g => g.bands.includes(child.band)));
+  const subjects = SUBJECTS.filter(s => s.games.some(g => suits(g, child)));
   const cards = subjects.map(subject => {
-    const games = subject.games.filter(g => g.bands.includes(child.band));
+    const games = subject.games.filter(g => suits(g, child));
     const fresh = games.filter(g => !child.played[g.id]).length;
     return el('button', { class: `subject-card pop-in s-${subject.id}`, onclick: () => { sfx.tap(); games.length === 1 && subject.games.length === 1 ? playGame(childId, games[0].id) : showSubject(childId, subject.id); } },
       el('span', { class: 'subject-pic', style: `background-image:url(img/thumb/bg-${subject.bg || subject.id}.jpg)` }),
@@ -240,7 +240,7 @@ function showGames(childId) {
 const RUN_LENGTH = 3;
 let run = null; // { ids, i } while a run is going
 function pickRun(child) {
-  const ok = GAMES.filter(g => g.bands.includes(child.band) && !g.noRun && !['woods', 'art'].includes(subjectOf(g.id).id));
+  const ok = GAMES.filter(g => suits(g, child) && !g.noRun && !['woods', 'art'].includes(subjectOf(g.id).id));
   const score = g => (child.played[g.id]?.times || 0) + Math.random() * 2;
   const sorted = ok.map(g => [g, score(g)]).sort((a, b) => a[1] - b[1]).map(([g]) => g);
   const out = [], used = new Set();
@@ -309,7 +309,7 @@ function prizePicker(child) {
 
 /* The last two games this child played, one tap from the home screen. */
 function keepPlaying(child) {
-  const recent = (child.recent || []).map(id => GAMES.find(g => g.id === id)).filter(g => g && g.bands.includes(child.band));
+  const recent = (child.recent || []).map(id => GAMES.find(g => g.id === id)).filter(g => g && suits(g, child));
   if (!recent.length) return null;
   return el('div', { class: 'keep-playing' },
     el('span', { class: 'kp-label' }, '▶️ Keep playing'),
@@ -324,7 +324,7 @@ function showSubject(childId, subjectId) {
   // A subject that is one game (Willow Woods) has no list to pick from.
   if (subject.games.length === 1) return showGames(childId);
   setBg(subject.bg || subject.id);
-  const games = subject.games.filter(g => g.bands.includes(child.band));
+  const games = subject.games.filter(g => suits(g, child));
   const tiles = games.map(game =>
     el('button', { class: `tile pop-in ${child.played[game.id] ? '' : 'is-new'}`, onclick: () => { sfx.tap(); playGame(childId, game.id); } },
       el('span', { class: 'emoji' }, game.emoji),
@@ -368,7 +368,7 @@ function showLevels(childId) {
   const { level, frac, toNext } = levelProgress(child.stars);
   const tier = tierOf(level);
   const nextTierLevel = (tier + 1) * LEVELS_PER_TIER;
-  const subjects = SUBJECTS.filter(s => s.games.some(g => g.bands.includes(child.band)));
+  const subjects = SUBJECTS.filter(s => s.games.some(g => suits(g, child)));
   const path = [];
   for (let t = 1; t <= Math.max(6, tier + 2); t++) {
     const info = tierInfo(t), got = t <= tier;
