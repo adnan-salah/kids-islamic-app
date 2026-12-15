@@ -18,7 +18,7 @@ import letters from './letters.js';
 import maths from './maths.js';
 import sports from './sports.js';
 import { measure, mapmaker, graphs, shapes, fractions } from './maths-topics.js';
-import { reading, wordbuilder, writers } from './curriculum-games.js';
+import { reading, wordbuilder, writers, life, planet, fairtest, codebot } from './curriculum-games.js';
 import jigsaw from './jigsaw.js';
 import woods from './woods/index.js';
 import words from './words.js';
@@ -54,7 +54,7 @@ export const SUBJECTS = [
   { id: 'english', name: 'English', emoji: '📚', games: [sounds, words, grammar, storytime, reading, wordbuilder, writers] },
   { id: 'maths', name: 'Maths', emoji: '🔢', games: [maths, sports, clock, measure, mapmaker, graphs, shapes, fractions] },
   { id: 'geo', name: 'Geography', emoji: '🌍', games: [globe, flags, worldQuiz] },
-  { id: 'world', name: 'Science & nature', emoji: '🔬', games: [world, experiments, sorting] },
+  { id: 'world', name: 'Science & nature', emoji: '🔬', games: [world, experiments, sorting, life, planet, fairtest, codebot] },
   { id: 'life', name: 'Life skills', emoji: '🏡', games: [house, manners, safety, lunchbox, shop] },
   { id: 'islam', name: 'Islam', emoji: '🕌', games: [ramadan, quran, wudu, duas, pillars, stories, letters] },
   { id: 'art', name: 'Art & colour', emoji: '🎨', games: [colouring, drawing] },

@@ -174,6 +174,7 @@ const CORE = [
   'js/games/banks.js',
   'js/games/curriculum-games.js',
   'js/games/english-bank.js',
+  'js/games/science-bank.js',
   'vendor/d3-geo.js',
   'img/icons/icon-192.png',
 ];
