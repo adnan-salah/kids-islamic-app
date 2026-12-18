@@ -267,6 +267,50 @@ function slide(from, to, length, type = 'sine', volume = 0.15) {
   osc.stop(t + length);
 }
 
+/* True when the tablet lets sound play before the first tap (often so for the installed app). */
+export function soundReady() {
+  audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx.state === 'running';
+}
+
+/* Wash of the sea: white noise through a low-pass filter that opens and closes like a wave. */
+function wave(length, volume) {
+  audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+  const t = audioCtx.currentTime;
+  const buf = audioCtx.createBuffer(1, Math.ceil(audioCtx.sampleRate * length), audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const src = audioCtx.createBufferSource();
+  src.buffer = buf;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(300, t);
+  filter.frequency.linearRampToValueAtTime(1400, t + length * 0.4);
+  filter.frequency.exponentialRampToValueAtTime(200, t + length);
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.001, t);
+  gain.gain.linearRampToValueAtTime(volume, t + length * 0.4);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + length);
+  src.connect(filter).connect(gain).connect(audioCtx.destination);
+  src.start(t);
+}
+
+/* One bubble: a tiny, quick upward blip. */
+function bubble(start, freq) {
+  audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+  const t = audioCtx.currentTime + start;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.frequency.setValueAtTime(freq, t);
+  osc.frequency.exponentialRampToValueAtTime(freq * 2.2, t + 0.07);
+  gain.gain.setValueAtTime(0.001, t);
+  gain.gain.linearRampToValueAtTime(0.12, t + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(t);
+  osc.stop(t + 0.1);
+}
+
 export const sfx = {
   tap()     { tone(660, 0, 0.12, 'triangle', 0.1); },
   right(info)   { tone(784, 0, 0.18); tone(1047, 0.12, 0.3); mood('right'); answered(true, info); },
@@ -275,12 +319,11 @@ export const sfx = {
   pop()     { slide(900, 1800, 0.08, 'square', 0.06); tone(1400, 0.03, 0.12, 'sine', 0.08); },
   whoosh()  { slide(300, 1200, 0.35, 'sawtooth', 0.04); },
   chest()   { [784, 988, 1175, 1568, 1976].forEach((f, i) => tone(f, i * 0.09, 0.5, 'triangle', 0.12)); },
-  // Noor Learning's own opening jingle: a bright rising chime that lands on a sparkle.
-  intro()   {
-    [[523, 0], [659, .12], [784, .24], [1047, .36], [988, .56], [1175, .68], [1568, .86]].forEach(([f, t], i) =>
-      tone(f, t, i === 6 ? 1.1 : 0.45, 'triangle', 0.13));
-    [2093, 2637, 3136].forEach((f, i) => tone(f, 1.0 + i * 0.07, 0.6, 'sine', 0.05));
-    slide(400, 1600, 0.5, 'sine', 0.05);
+  // Opening sound, with no music: a soft ocean wave rolls in and Noor's bubbles pop up.
+  // calm = just the wave.
+  intro(calm) {
+    wave(1.8, 0.35);
+    if (!calm) [0.35, 0.55, 0.7, 0.95, 1.1, 1.35].forEach((t, i) => bubble(t, 500 + (i * 173) % 500));
   },
   boing()   { slide(220, 520, 0.18, 'triangle', 0.12); },
 };

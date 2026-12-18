@@ -584,6 +584,7 @@ body[data-bg="life"] { background-image: linear-gradient(#fff3, #fff8), url(../i
 body[data-bg="islam"] { background-image: linear-gradient(#fff2, #fff7), url(../img/art/bg-islam.jpg); }
 body[data-bg="art"] { background-image: linear-gradient(#fff3, #fff8), url(../img/art/bg-art.jpg); }
 body[data-bg="woods"] { background-image: linear-gradient(#fff3, #fff8), url(../img/art/bg-woods.jpg); }
+body[data-bg="history"] { background-image: linear-gradient(#fff3, #fff8), url(../img/art/bg-history.jpg); }
 body[data-bg="fun"] { background-image: linear-gradient(#fff3, #fff8), url(../img/art/bg-fun.jpg); }
 body[data-bg="none"] { background-image: linear-gradient(160deg, var(--cream), var(--teal-light)); }
 
@@ -870,20 +871,35 @@ body[data-bg="geo"] { background-image: linear-gradient(#fff3, #fff8), url(../im
 
 /* ---------- Opening screen ---------- */
 .splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(.6rem, 2.5vh, 1.6rem); cursor: pointer; overflow: hidden; }
-.splash-kasem { height: clamp(10rem, 42vh, 26rem); width: auto; animation: splashIn 1s cubic-bezier(.3, 1.6, .5, 1) backwards, bob 2.6s 1s ease-in-out infinite; }
-@keyframes splashIn { from { transform: translateY(60vh) scale(.3) rotate(-20deg); opacity: 0; } }
+.splash > :not(.splash-sea, .splash-bubbles) { position: relative; z-index: 2; }
+/* Noor rises out of the sea, rocking like she is floating, then bobs */
+.splash-kasem { height: clamp(10rem, 42vh, 26rem); width: auto; animation: splashIn 1.4s cubic-bezier(.25, 1.25, .5, 1) backwards, bob 2.6s 1.4s ease-in-out infinite; }
+@keyframes splashIn {
+  0% { transform: translateY(55vh) rotate(-12deg); opacity: 0; }
+  35% { opacity: 1; }
+  70% { transform: translateY(-3vh) rotate(6deg); }
+  100% { transform: translateY(0) rotate(0); }
+}
 .splash-title { margin: 0; font-size: clamp(3rem, 9vh, 6rem); color: var(--teal); text-shadow: 0 4px 0 #fff, 0 0 18px #fff; white-space: nowrap; }
-.splash-letter { display: inline-block; animation: letterDrop .7s cubic-bezier(.3, 1.8, .5, 1) backwards, letterWave 2.4s 1.6s ease-in-out infinite; }
+.splash-letter { display: inline-block; animation: letterDrop .7s cubic-bezier(.3, 1.8, .5, 1) backwards, letterWave 2.4s 2s ease-in-out infinite; }
 @keyframes letterDrop { from { transform: translateY(-50vh); opacity: 0; } }
 @keyframes letterWave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.12em); } }
-.splash-go { font-size: clamp(1.8rem, 5vh, 2.6rem); padding: .8rem 3rem; animation: popIn .6s 1.4s backwards, pulse 1.4s 2s ease-in-out infinite; }
+.splash-go { font-size: clamp(1.8rem, 5vh, 2.6rem); padding: .8rem 3rem; animation: popIn .6s 1.8s backwards, pulse 1.4s 2.4s ease-in-out infinite; }
 @keyframes popIn { from { transform: scale(0); } }
 @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
-.splash-sparkles span { position: absolute; font-size: clamp(1.2rem, 3vh, 2rem); animation: twinkle 2.8s ease-in-out infinite; opacity: 0; }
-@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.1); } }
+/* Bubbles drift up from the sea */
+.splash-bubbles span { position: absolute; bottom: -3rem; width: calc(1.6rem * var(--s)); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #fff 0 14%, #ffffff55 22%, #9fe3ff33 60%, #ffffffaa 100%); box-shadow: inset 0 0 0 2px #ffffffcc; animation: bubbleUp 4.5s ease-in infinite backwards; }
+@keyframes bubbleUp { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: .9; } 50% { transform: translate(1.2rem, -50vh); } 100% { transform: translate(-1rem, -105vh); opacity: 0; } }
+/* Two layers of gentle waves along the bottom */
+.splash-sea { position: absolute; left: 0; right: 0; bottom: 0; height: 18vh; z-index: 1; pointer-events: none; animation: seaIn 1s ease-out backwards; }
+.splash-sea i { position: absolute; left: 0; bottom: 0; width: 200%; height: 100%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 20 Q25 4 50 20 T100 20 T150 20 T200 20 V40 H0Z' fill='%2329a3a3'/%3E%3C/svg%3E") repeat-x 0 0 / 50% 100%; opacity: .55; animation: seaRoll 7s linear infinite; }
+.splash-sea i + i { height: 75%; opacity: .8; animation-duration: 4.5s; animation-direction: reverse; filter: brightness(1.15); }
+@keyframes seaRoll { to { transform: translateX(-50%); } }
+@keyframes seaIn { from { transform: translateY(100%); } }
+/* On the tap Noor dives back under the waves */
 .splash.leaving .splash-kasem { animation: splashOut .8s ease-in forwards; }
 .splash.leaving .splash-title, .splash.leaving .splash-go { transition: opacity .5s; opacity: 0; }
-@keyframes splashOut { to { transform: translateY(-70vh) scale(1.2) rotate(10deg); opacity: 0; } }
+@keyframes splashOut { 30% { transform: translateY(-4vh) rotate(-8deg); } to { transform: translateY(70vh) rotate(15deg) scale(.8); opacity: 0; } }
 
 /* ---------- Photo cropper (parent area) ---------- */
 .crop-overlay { position: fixed; inset: 0; z-index: 100; background: #0009; display: flex; align-items: center; justify-content: center; padding: 1rem; }
@@ -1151,6 +1167,7 @@ body[data-band="little"] .sort-bin .bin-label { font-size: 1.8rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
   .badge-new, .tile.is-new .sub, .option.hint, .lab-test.pulse, .bench .setup.testing, .chest-chip.ready, .jump-in, .splash-kasem { animation: none !important; }
+  .splash-bubbles { display: none; }
 }
 /* Wudu: all eight step cards on one row on a landscape tablet */
 @media (orientation: landscape) and (min-width: 1000px) {
@@ -1160,6 +1177,8 @@ body[data-band="little"] .sort-bin .bin-label { font-size: 1.8rem; }
 /* Calm mode (parent switch): same as the tablet's own "remove animations" setting */
 body.calm *, body.calm *::before, body.calm *::after { animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 body.calm :is(.badge-new, .tile.is-new .sub, .option.hint, .lab-test.pulse, .bench .setup.testing, .chest-chip.ready, .jump-in, .splash-kasem, .bob) { animation: none !important; }
+body.calm .splash-bubbles { display: none; }
+body.calm .splash-sea i { animation: none; }
 body.calm .option.hint { outline: 5px solid var(--gold); outline-offset: 3px; }
 
 /* Keep playing: the last two games, beside Kasem on the home screen */

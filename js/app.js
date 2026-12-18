@@ -4,7 +4,7 @@
             plus My levels (levels, tiers, real rewards), the treasure chest, and a Parent area
             behind a hold-and-PIN lock.
    ========================================================= */
-import { loadState, saveState, resetState, speak, stopSpeech, sayFirst, usePraise, sfx, el, pick, shuffle, toast, englishVoices, voiceSettings, setVoice, NATURAL, askGrownUp, hasPin, setPin, clearPin, pinPad, makeBackup, restoreBackup, lastBackup, markBackedUp } from './core.js';
+import { loadState, saveState, resetState, speak, stopSpeech, sayFirst, usePraise, sfx, el, pick, shuffle, toast, englishVoices, voiceSettings, setVoice, NATURAL, askGrownUp, hasPin, setPin, clearPin, pinPad, soundReady, makeBackup, restoreBackup, lastBackup, markBackedUp } from './core.js';
 import { GAMES, SUBJECTS, suits } from './games/index.js';
 import { WOODS_BANDS, woodsBand, ageFrom } from './games/woods/bands.js';
 import { kasem, kasemSays, buddy, confetti, recordPlay, streakOf, gamesToday, chestReady, chestOpenedToday, openChest, GAMES_FOR_CHEST, CHEST_STARS, TREASURES } from './fun.js';
@@ -1263,26 +1263,29 @@ checkForgotPin();
 window.addEventListener('hashchange', checkForgotPin);
 
 /* ---------- Opening screen ----------
-   Tablets only allow sound after the first tap, so the app opens on
-   an animated welcome with one big button. The tap plays Noor
-   Learning's own little jingle and Noor says salam. */
+   Noor rises out of the sea with a wave and a stream of bubbles.
+   Tablets often only allow sound after the first tap, so the wave plays
+   straight away when allowed, otherwise on the tap. Any tap skips ahead:
+   Noor dives back under and says salam on the next screen. No music. */
 function showSplash() {
   setBg('home');
   const title = 'Noor Learning'.split('').map((ch, i) =>
-    el('span', { class: 'splash-letter', style: `animation-delay:${0.5 + i * 0.06}s` }, ch === ' ' ? '\u00a0' : ch));
+    el('span', { class: 'splash-letter', style: `animation-delay:${0.9 + i * 0.06}s` }, ch === ' ' ? '\u00a0' : ch));
   const go = el('button', { class: 'big-btn splash-go', 'aria-label': 'Start' }, '▶ Play');
   const screen = el('div', { class: 'splash', onclick: start },
-    el('div', { class: 'splash-sparkles' }, Array.from({ length: 14 }, (_, i) =>
-      el('span', { style: `left:${(i * 37) % 100}%;top:${(i * 53) % 90}%;animation-delay:${(i % 7) * 0.4}s` }, i % 3 ? '✨' : '⭐'))),
+    el('div', { class: 'splash-bubbles' }, Array.from({ length: 16 }, (_, i) =>
+      el('span', { style: `left:${(i * 37) % 100}%;--s:${0.6 + (i % 4) * 0.35};animation-delay:${(i % 8) * 0.45}s` }))),
     kasem('hi', 'splash-kasem'),
     el('h1', { class: 'splash-title' }, title),
-    go);
+    go,
+    el('div', { class: 'splash-sea' }, el('i'), el('i')));
   app.replaceChildren(screen);
-  let started = false;
+  let started = false, heard = soundReady();
+  if (heard) sfx.intro(state.calm);
   function start() {
     if (started) return;
     started = true;
-    sfx.intro();
+    if (!heard) sfx.intro(state.calm);
     screen.classList.add('leaving');
     setTimeout(() => { showWho(); speak('Assalamu alaikum! Who’s playing today?'); }, 900);
   }
