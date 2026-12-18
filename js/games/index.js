@@ -54,7 +54,7 @@ export const SUBJECTS = [
   { id: 'english', name: 'English', emoji: '📚', games: [sounds, words, grammar, storytime, reading, wordbuilder, writers] },
   { id: 'maths', name: 'Maths', emoji: '🔢', games: [maths, sports, clock, measure, mapmaker, graphs, shapes, fractions] },
   { id: 'geo', name: 'Geography', emoji: '🌍', games: [globe, flags, worldQuiz, ozexplorer] },
-  { id: 'history', name: 'History', emoji: '🏛️', bg: 'geo', games: [timetravel, ancient, peoples, civics] },
+  { id: 'history', name: 'History', emoji: '🏛️', games: [timetravel, ancient, peoples, civics] },
   { id: 'world', name: 'Science & nature', emoji: '🔬', games: [world, experiments, sorting, life, planet, fairtest, codebot] },
   { id: 'life', name: 'Life skills', emoji: '🏡', games: [house, manners, safety, lunchbox, shop] },
   { id: 'islam', name: 'Islam', emoji: '🕌', games: [ramadan, quran, wudu, duas, pillars, stories, letters] },
