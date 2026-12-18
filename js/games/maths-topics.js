@@ -1,6 +1,6 @@
 /* =========================================================
-   Games: Measure It, Map Maker, Graph Detective, Shape Builder
-   and Fraction Line. They cover the parts of the NSW maths
+   Games: Measure It, Map Maker, Graph Detective, Shape Builder,
+   Number Hunt and Fraction Line. They cover the parts of the NSW maths
    syllabus that Maths Fun does not: measurement, position,
    data and chance, shapes, and fractions on a line.
    The questions come from topic-bank.js and follow the child's
@@ -32,4 +32,5 @@ export const measure = game('measure', 'Measure It', '📏', 'You measured it al
 export const mapmaker = game('mapmaker', 'Map Maker', '🗺️', 'You found your way!');
 export const graphs = game('graphs', 'Graph Detective', '📊', 'Case solved, detective!');
 export const shapes = game('shapes', 'Shape Builder', '🔷', 'You know your shapes!');
+export const numbers = game('numbers', 'Number Hunt', '🔍', 'You cracked every number!');
 export const fractions = game('fractions', 'Fraction Line', '🍰', 'Fantastic fractions!', ['explorer', 'champion']);

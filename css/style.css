@@ -1124,6 +1124,11 @@ body[data-bg="geo"] { background-image: linear-gradient(#fff3, #fff8), url(../im
   /* Seven or eight games (Maths, Islam): two rows of four. */
   .tile-grid:has(> :nth-child(7)) { grid-template-columns: repeat(4, 1fr); }
   .tile-grid:has(> :nth-child(7)) .tile .label { font-size: 1.35rem; line-height: 1.15; }
+  /* Nine or ten games (Maths): two rows of five. */
+  .tile-grid:has(> :nth-child(9)) { grid-template-columns: repeat(5, 1fr); gap: .8rem; }
+  .tile-grid:has(> :nth-child(9)) .tile { padding: .6rem .5rem; }
+  .tile-grid:has(> :nth-child(9)) .tile .emoji { font-size: 3.4rem; }
+  .tile-grid:has(> :nth-child(9)) .tile .label { font-size: 1.2rem; }
 }
 
 /* ---------- A wrong answer teaches ---------- */
