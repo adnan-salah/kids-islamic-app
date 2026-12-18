@@ -44,6 +44,40 @@ export function resetState() {
   localStorage.removeItem(KEY);
 }
 
+/* ---------- Backup ----------
+   All app data (progress, stats, art, voice and settings) as one file the
+   parent saves off the tablet. The PIN is left out on purpose. */
+const BACKUP_SKIP = ['noor-learning:pin', 'noor-learning:pin-lock', 'noor-clip-rev'];
+const BACKED_UP_KEY = 'noor-learning:backed-up';
+const ourKeys = () => Object.keys(localStorage).filter(k => k.startsWith('noor') && !BACKUP_SKIP.includes(k));
+
+export function makeBackup() {
+  const data = {};
+  for (const k of ourKeys()) data[k] = localStorage.getItem(k);
+  return JSON.stringify({ app: 'noor-learning', version: 1, made: new Date().toISOString(), data });
+}
+
+/* Throws on a file that isn't a Noor Learning backup, and then changes nothing. */
+export function restoreBackup(text) {
+  const file = JSON.parse(text);
+  const data = file && file.app === 'noor-learning' && file.data;
+  if (!data || !Array.isArray(JSON.parse(data[KEY] || 'null')?.children)) throw new Error('Not a Noor Learning backup');
+  const old = {};
+  for (const k of ourKeys()) old[k] = localStorage.getItem(k);
+  try {
+    for (const k of Object.keys(old)) localStorage.removeItem(k);
+    for (const [k, v] of Object.entries(data)) if (k.startsWith('noor') && !BACKUP_SKIP.includes(k)) localStorage.setItem(k, String(v));
+  } catch (e) {
+    // Tablet full part-way: put everything back as it was.
+    for (const k of ourKeys()) localStorage.removeItem(k);
+    for (const [k, v] of Object.entries(old)) localStorage.setItem(k, v);
+    throw e;
+  }
+}
+
+export const lastBackup = () => localStorage.getItem(BACKED_UP_KEY);
+export const markBackedUp = () => localStorage.setItem(BACKED_UP_KEY, new Date().toISOString());
+
 /* ---------- Speech ----------
    Two kinds of voice:
    1. Natural voice (default): pre-recorded clips of every fixed line, in

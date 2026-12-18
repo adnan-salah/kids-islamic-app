@@ -4,7 +4,7 @@
             plus My levels (levels, tiers, real rewards), the treasure chest, and a Parent area
             behind a hold-and-PIN lock.
    ========================================================= */
-import { loadState, saveState, resetState, speak, stopSpeech, sayFirst, usePraise, sfx, el, pick, shuffle, toast, englishVoices, voiceSettings, setVoice, NATURAL, askGrownUp, hasPin, setPin, clearPin, pinPad, soundReady } from './core.js';
+import { loadState, saveState, resetState, speak, stopSpeech, sayFirst, usePraise, sfx, el, pick, shuffle, toast, englishVoices, voiceSettings, setVoice, NATURAL, askGrownUp, hasPin, setPin, clearPin, pinPad, soundReady, makeBackup, restoreBackup, lastBackup, markBackedUp } from './core.js';
 import { GAMES, SUBJECTS, suits } from './games/index.js';
 import { WOODS_BANDS, woodsBand, ageFrom } from './games/woods/bands.js';
 import { kasem, kasemSays, buddy, confetti, recordPlay, streakOf, gamesToday, chestReady, chestOpenedToday, openChest, GAMES_FOR_CHEST, CHEST_STARS, TREASURES } from './fun.js';
@@ -874,6 +874,7 @@ function showParent() {
         el('span', { class: 'note' }, `⭐ ${child.stars} · Level ${levelOf(child.stars)}`));
     })),
     rewardsPanel(),
+    backupPanel(),
     pinPanel(),
     voicePanel(),
     calmPanel(),
@@ -1185,6 +1186,55 @@ function voicePanel() {
       slider('Pitch', 'pitch', 0.7, 1.5)),
     el('p', { class: 'note', style: 'margin:0' },
       'Speed and pitch change tablet voices only. Maths questions always use a tablet voice. More tablet voices: on a Samsung tablet this is usually Settings › General management › Text-to-speech › Preferred engine (Google) › ⚙️ › Install voice data › English. Then reopen this page.'));
+}
+
+/* Backup: save everything to a file (share sheet, so it can go to Drive or
+   email), and load it back on this or a new tablet. */
+function backupPanel() {
+  const when = lastBackup();
+  const days = when ? Math.floor((Date.now() - Date.parse(when)) / 864e5) : null;
+  const save = async () => {
+    const name = `noor-backup-${new Date().toLocaleDateString('en-CA')}.json`;
+    const file = new File([makeBackup()], name, { type: 'application/json' });
+    try {
+      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'Noor Learning backup' });
+      else {
+        const a = el('a', { href: URL.createObjectURL(file), download: name });
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      }
+      markBackedUp();
+      toast('Backup made ✅', 2000);
+      showParent();
+    } catch (e) {
+      if (e.name !== 'AbortError') toast('Sorry, the backup didn’t save. Try again.', 2500);
+    }
+  };
+  const file = el('input', { type: 'file', accept: '.json,application/json', style: 'display:none' });
+  file.addEventListener('change', async () => {
+    const f = file.files[0];
+    file.value = '';
+    if (!f) return;
+    try {
+      restoreBackup(await f.text());
+      toast('Progress restored ✅', 2000);
+      setTimeout(() => location.reload(), 1200);
+    } catch {
+      toast('That file isn’t a Noor Learning backup. Nothing was changed.', 3000);
+    }
+  });
+  return el('div', { class: 'parent-row', style: 'flex-direction:column;align-items:stretch' },
+    el('strong', { style: 'font-size:1.4rem' }, '💾 Back up progress'),
+    el('p', { class: 'note', style: 'margin:0' }, days == null
+      ? 'Not backed up yet. Progress only lives on this tablet, so if it breaks or is reset, everything is lost. Make a backup and save it to Google Drive or email it to yourself.'
+      : `Last backup: ${days === 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`}. Make a new one every month or so.`),
+    days == null || days > 30 ? el('p', { class: 'pin-nudge', style: 'margin:0' }, '💾 Time for a backup.') : null,
+    el('div', { class: 'row', style: 'justify-content:flex-start' },
+      el('button', { class: 'big-btn small-btn', onclick: save }, 'Make a backup'),
+      el('button', { class: 'big-btn secondary small-btn', onclick: () => {
+        if (confirmReset('Restoring replaces all progress on this tablet. Tap again to choose the file')) file.click();
+      } }, 'Restore from a backup'), file),
+    el('p', { class: 'note', style: 'margin:0' }, 'The parent PIN is not in the backup. Set it again after restoring on a new tablet.'));
 }
 
 /* A two-tap reset, so nobody wipes the stars by accident.
