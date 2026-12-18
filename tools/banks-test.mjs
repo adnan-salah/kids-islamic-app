@@ -9,7 +9,7 @@ const fail = (where, msg) => { bad++; console.log('FAIL', where, msg); };
 for (const [game, bank] of Object.entries(BANKS)) {
   for (const [stage, rows] of Object.entries(bank)) {
     const seen = new Set();
-    if (rows.length < (stage === 'E' ? 12 : 20)) fail(`${game}/${stage}`, `only ${rows.length} questions`);
+    if (rows.length < (stage === 'E' ? 22 : 40)) fail(`${game}/${stage}`, `only ${rows.length} questions`);
     for (const r of rows) {
       total++;
       const [code, q, right, wrong, why, pic] = r;
