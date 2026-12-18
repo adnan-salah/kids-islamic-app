@@ -17,7 +17,7 @@ import pillars from './pillars.js';
 import letters from './letters.js';
 import maths from './maths.js';
 import sports from './sports.js';
-import { measure, mapmaker, graphs, shapes, fractions } from './maths-topics.js';
+import { measure, mapmaker, graphs, shapes, numbers, fractions } from './maths-topics.js';
 import { reading, wordbuilder, writers, life, planet, fairtest, codebot, timetravel, ancient, peoples, ozexplorer, civics } from './curriculum-games.js';
 import jigsaw from './jigsaw.js';
 import woods from './woods/index.js';
@@ -52,7 +52,7 @@ export const SUBJECTS = [
   // Not for the youngest (both games are explorer and champion only), so her screen stays at nine cards.
   { id: 'brain', name: 'Brain games', emoji: '🦉', bg: 'fun', games: [riddles, teasers] },
   { id: 'english', name: 'English', emoji: '📚', games: [sounds, words, grammar, storytime, reading, wordbuilder, writers] },
-  { id: 'maths', name: 'Maths', emoji: '🔢', games: [maths, sports, clock, measure, mapmaker, graphs, shapes, fractions] },
+  { id: 'maths', name: 'Maths', emoji: '🔢', games: [maths, sports, clock, measure, mapmaker, graphs, shapes, numbers, fractions] },
   { id: 'geo', name: 'Geography', emoji: '🌍', games: [globe, flags, worldQuiz, ozexplorer] },
   { id: 'history', name: 'History', emoji: '🏛️', games: [timetravel, ancient, peoples, civics] },
   { id: 'world', name: 'Science & nature', emoji: '🔬', games: [world, experiments, sorting, life, planet, fairtest, codebot] },

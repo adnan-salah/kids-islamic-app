@@ -737,11 +737,237 @@ function compare3() {
 }
 
 /* =========================================================
+   Measure It, Kindergarten extras: half a length and time
+   ========================================================= */
+function halfLengthE() {
+  const cols = some(COLOURS, 3);
+  if (Math.random() < 0.5) {
+    // Three ribbons, each with one cut. Only one cut is in the middle.
+    const cuts = shuffle([0.5, pick([0.25, 0.3]), pick([0.7, 0.75])]);
+    const b = cols.map(([, c], i) => {
+      const y = 18 + i * 48, x = 20 + cuts[i] * 340;
+      return `<rect x="20" y="${y}" width="340" height="28" rx="8" fill="${c}"/>` + line(x, y - 6, x, y + 34, '#fff', 7) + line(x, y - 6, x, y + 34, INK, 2);
+    }).join('');
+    return Q('MAE-GM-03', 'Which ribbon is cut into two halves the same size?', cols[cuts.indexOf(0.5)][0], cols.map(c => c[0]),
+      'Halves are 2 pieces the same size, so the cut is right in the middle.', { svg: svg(380, 160, b, 'Three ribbons with cuts'), n: 3 });
+  }
+  // A long ribbon on top; which piece below is half of it?
+  const parts = shuffle([0.5, 0.25, 0.8]);
+  let b = `<rect x="20" y="16" width="360" height="26" rx="8" fill="#94a3b8"/>`;
+  b += cols.map(([, c], i) => `<rect x="20" y="${66 + i * 42}" width="${parts[i] * 360}" height="26" rx="8" fill="${c}"/>`).join('');
+  return Q('MAE-GM-03', 'The grey ribbon is on top. Which ribbon is half as long?', cols[parts.indexOf(0.5)][0], cols.map(c => c[0]),
+    'Two of the half ribbon fit exactly along the grey one.', { svg: svg(400, 200, b, 'A grey ribbon and three shorter ribbons'), n: 3 });
+}
+
+/* A clock face drawn as an SVG string. */
+function clockPic(h, m = 0) {
+  let b = '<circle cx="100" cy="100" r="90" fill="#fff" stroke="#0f766e" stroke-width="8"/>';
+  for (let i = 1; i <= 12; i++) {
+    const a = (i / 12) * 2 * Math.PI;
+    b += text((100 + 68 * Math.sin(a)).toFixed(1), (100 - 68 * Math.cos(a)).toFixed(1), i, 20);
+  }
+  const hand = (deg, len, w, c) => { const a = (deg * Math.PI) / 180; return line(100, 100, (100 + len * Math.sin(a)).toFixed(1), (100 - len * Math.cos(a)).toFixed(1), c, w); };
+  b += hand(((h % 12) + m / 60) * 30, 44, 9, INK) + hand(m * 6, 54, 5, '#e5484d') + `<circle cx="100" cy="100" r="7" fill="${INK}"/>`;
+  return svg(200, 200, b, 'A clock');
+}
+const STORIES = [
+  ['Growing a flower', [['🫘', 'Plant the seed'], ['🌱', 'A shoot pops up'], ['🌻', 'The flower opens']]],
+  ['A chick', [['🥚', 'An egg is laid'], ['🐣', 'The egg hatches'], ['🐔', 'It grows into a hen']]],
+  ['Getting ready', [['😴', 'Wake up'], ['🪥', 'Brush your teeth'], ['🎒', 'Walk to school']]],
+  ['A butterfly', [['🥚', 'A tiny egg'], ['🐛', 'A hungry caterpillar'], ['🦋', 'A butterfly']]],
+  ['One day', [['🌅', 'Morning'], ['☀️', 'Lunchtime'], ['🌙', 'Night time']]],
+  ['An ice block', [['🧊', 'A cold ice block'], ['☀️', 'It sits in the sun'], ['💧', 'It melts']]],
+  ['Making a sandwich', [['🍞', 'Get the bread'], ['🧀', 'Add the cheese'], ['😋', 'Eat it up']]],
+  ['A rainy day', [['☁️', 'Clouds come'], ['🌧️', 'Rain falls'], ['💦', 'Puddles to splash']]],
+];
+function timeE() {
+  if (Math.random() < 0.5) {
+    const h = rand(1, 12);
+    const wrong = [h === 12 ? 6 : 12, h === 12 ? 1 : h + 1, h === 1 ? 2 : h - 1, (h + 5) % 12 + 1];
+    return Q('MAE-NSM-02', 'What time is it?', `${h} o’clock`, wrong.map(x => `${x} o’clock`),
+      `The long hand points to 12 and the short hand points to ${h}.`, { svg: clockPic(h), n: 3 });
+  }
+  const [what, steps] = pick(STORIES), [word, i] = pick([['first', 0], ['last', 2], ['first', 0], ['in the middle', 1]]);
+  return Q('MAE-NSM-02', `${what}. What happens ${word}?`, both(steps[i]), steps.map(both),
+    `${steps.map(s => s[1]).join(', then ')}.`, { pic: shuffle(steps).map(s => s[0]).join(' '), n: 3 });
+}
+
+/* =========================================================
+   Number Hunt: numbers to 20, splitting numbers, patterns and
+   sharing (Kindergarten); missing numbers in + − × ÷ number
+   sentences (Years 1-6).
+   ========================================================= */
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+  'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+/* Ten frames (rows of 5 boxes) holding n red dots. */
+function tenFrames(n, frames = 2) {
+  const s = 40, gap = 20;
+  let b = '';
+  for (let f = 0; f < frames; f++) for (let i = 0; i < 10; i++) {
+    const x = 16 + f * (5 * s + gap) + (i % 5) * s, y = 16 + Math.floor(i / 5) * s;
+    b += `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#fff" stroke="${INK}" stroke-width="2"/>`;
+    if (f * 10 + i < n) b += `<circle cx="${x + s / 2}" cy="${y + s / 2}" r="14" fill="#e5484d"/>`;
+  }
+  return svg(32 + frames * 5 * s + (frames - 1) * gap, 32 + 2 * s, b, 'Ten frames with red dots');
+}
+/* A row of number boxes with one box showing "?". */
+function numberTrack(from, len, hole) {
+  const s = 56;
+  let b = '';
+  for (let i = 0; i < len; i++) {
+    b += `<rect x="${12 + i * s}" y="12" width="${s - 6}" height="${s - 6}" rx="8" fill="${i === hole ? '#ffe9a8' : '#e8f4fd'}" stroke="${INK}" stroke-width="2"/>`;
+    b += text(12 + i * s + (s - 6) / 2, 12 + (s - 6) / 2, i === hole ? '?' : from + i, 22);
+  }
+  return svg(len * s + 18, s + 18, b, 'A number track');
+}
+function numbersE() {
+  const n = rand(11, 20);
+  return pick([
+    () => Q('MAE-RWN-02', 'How many red dots?', n, near(n, 2, 10), `One full ten frame is 10, and ${n - 10} more makes ${n}.`, { svg: tenFrames(n), n: 3 }),
+    () => {
+      const t = rand(11, 19), flip = (t % 10) * 10 + 1;
+      return Q('MAE-RWN-02', `Which number is ${NUMBER_WORDS[t]}?`, t, [flip, t + 1, t - 1, t + 10].filter(x => x !== t), `${cap(NUMBER_WORDS[t])} is 1 ten and ${t - 10} ones: ${t}.`, { pic: '🔢', n: 3 });
+    },
+    () => {
+      const t = rand(11, 19), after = Math.random() < 0.5, start = after ? t - 2 : t;
+      const want = after ? t + 1 : t - 1;
+      return Q('MAE-RWN-02', `What number comes ${after ? 'after' : 'before'} ${t}?`, want, [after ? t - 1 : t + 1, want + (after ? 1 : -1), t, want + 10],
+        `Count ${after ? 'on' : 'back'} from ${t}: ${want}.`, { svg: numberTrack(start, 4, after ? 3 : 0), n: 3 });
+    },
+  ])();
+}
+function splitE() {
+  if (Math.random() < 0.5) {
+    const t = rand(4, 10), k = rand(1, t - 1), [e, name] = pick(ANIMALS.filter(a => !['bee', 'butterfly', 'fish'].includes(a[1])));
+    return Q('MAE-CSQ-02', `There are ${t} ${name}s. ${k} ${k === 1 ? 'is' : 'are'} playing. How many are hiding behind the tree?`, t - k, near(t - k, 2, 1),
+      `${k} and ${t - k} make ${t}.`, { pic: `${e.repeat(k)} 🌳`, n: 3 });
+  }
+  const k = rand(3, 9);
+  return Q('MAE-CSQ-02', 'How many more dots to fill the ten frame?', 10 - k, near(10 - k, 2, 1), `${k} and ${10 - k} make 10.`, { svg: tenFrames(k, 1), n: 3 });
+}
+const PATTERN_SETS = [
+  [['🍎', 'apple'], ['🍌', 'banana'], ['🍇', 'grapes'], ['🍊', 'orange']],
+  [['🔴', 'red circle'], ['🟦', 'blue square'], ['🔺', 'red triangle'], ['⭐', 'star']],
+  [['🐱', 'cat'], ['🐶', 'dog'], ['🐰', 'rabbit'], ['🐸', 'frog']],
+  [['🌙', 'moon'], ['☀️', 'sun'], ['⭐', 'star'], ['☁️', 'cloud']],
+];
+const UNITS = [[0, 1], [0, 0, 1], [0, 1, 1], [0, 1, 2]];
+function patternE() {
+  const set = shuffle(pick(PATTERN_SETS)), unit = pick(UNITS);
+  const len = unit.length * 2 + rand(0, unit.length - 1), shown = Array.from({ length: len }, (_, i) => set[unit[i % unit.length]]);
+  const right = set[unit[len % unit.length]], used = [...new Set(unit)].map(i => set[i]);
+  return Q('MAE-FG-01', 'What comes next in the pattern?', both(right), [...used, set[3]].map(both),
+    `The pattern repeats: ${unit.map(i => set[i][1]).join(', ')}.`, { pic: `${shown.map(s => s[0]).join(' ')} ❓`, n: 3 });
+}
+const KIDS = ['👧', '👦', '🧒'];
+function shareE() {
+  const p = pick([2, 2, 3]), each = rand(2, p === 2 ? 5 : 3), t = p * each, [e, thing] = pick(TREATS);
+  if (Math.random() < 0.6) {
+    return Q('MAE-FG-02', `Share ${t} ${thing}s fairly between ${p} children. How many does each child get?`, each, [t, ...near(each, 2, 1)],
+      `${p} groups of ${each} make ${t}, so each child gets ${each}.`, { pic: `${e.repeat(t)}  ${KIDS.slice(0, p).join('')}`, n: 3 });
+  }
+  return Q('MAE-FG-02', `${p} children each have ${each} ${thing}${each === 1 ? '' : 's'}. How many ${thing}s altogether?`, t, [p + each, ...near(t, 2, 1)],
+    `${Array(p).fill(each).join(' + ')} = ${t}.`, { pic: KIDS.slice(0, p).map(k => k + e.repeat(each)).join('  '), n: 3 });
+}
+
+/* Wrong answers near `right` plus some common slips, all positive whole numbers. */
+const slips = (right, ...more) => [...more, right + 10, right - 10, right + 1, right - 1, right + 2].filter(x => Number.isInteger(x) && x > 0 && x !== right);
+const NAMES = ['Yusuf', 'Maryam', 'Zaid', 'Aisha', 'Omar', 'Hana', 'Ali', 'Sara', 'Bilal', 'Layla'];
+const STUFF = ['marbles', 'stickers', 'footy cards', 'shells', 'stamps'];
+
+function missing1() {
+  const a = rand(11, 60), b = rand(5, 39), c = a + b;
+  return pick([
+    () => Q('MA1-CSQ-01', `? + ${b} = ${c}`, a, slips(a, c + b), `Take away: ${c} − ${b} = ${a}.`, { pic: '🔍' }),
+    () => Q('MA1-CSQ-01', `${a} + ? = ${c}`, b, slips(b, c + a), `Count on from ${a} to ${c}: that is ${b}.`, { pic: '🔍' }),
+    () => Q('MA1-CSQ-01', `${c} − ? = ${a}`, b, slips(b, c + a), `${a} + ${b} = ${c}, so ${b} was taken away.`, { pic: '🔍' }),
+    () => { const n = pick([10, 20, 100]), x = rand(1, n - 1); return Q('MA1-CSQ-01', `${x} + ? = ${n}`, n - x, slips(n - x, n + x), `${x} and ${n - x} make ${n}.`, { pic: '🧩' }); },
+  ])();
+}
+function groups1() {
+  const g = rand(2, 5), s = pick([2, 5, 10, 3, 4]), t = g * s;
+  return pick([
+    () => Q('MA1-FG-01', `? groups of ${s} make ${t}. How many groups?`, g, [g + 1, g - 1, t - s, s].filter(x => x > 0), `Count by ${s}s: ${Array.from({ length: g }, (_, i) => s * (i + 1)).join(', ')}. That is ${g} groups.`, { pic: '🧺'.repeat(g), n: 3 }),
+    () => Q('MA1-FG-01', `${g} rows with the same number in each row make ${t}. How many in each row?`, s, [s + 1, s - 1, t - g, g].filter(x => x > 0), `${g} rows of ${s} make ${t}.`, { pic: '🪑', n: 3 }),
+  ])();
+}
+function split1() {
+  const h = rand(1, 9), t = rand(0, 9), o = rand(1, 9), n = h * 100 + t * 10 + o;
+  return pick([
+    () => Q('MA1-RWN-02', `${h * 100} + ? + ${o} = ${n}`, t * 10, [t, t * 100, t * 10 + 10, t * 10 + o].filter(x => x > 0 && x !== t * 10), `${n} is ${h} hundreds, ${t} tens and ${o} ones.`, { pic: '🧱' }),
+    () => Q('MA1-RWN-02', `${n} = ${h * 100} + ${t * 10} + ?`, o, [o * 10, o + 1, t, h].filter(x => x > 0 && x !== o), `${n} is ${h * 100} and ${t * 10} and ${o}.`, { pic: '🧱' }),
+  ])();
+}
+
+function missingAdd2() {
+  const a = rand(100, 480), b = rand(25, 299), c = a + b, [who, stuff] = [pick(NAMES), pick(STUFF)];
+  return pick([
+    () => Q('MA2-AR-02', `? + ${b} = ${c}`, a, slips(a, c + b), `Work backwards: ${c} − ${b} = ${a}.`, { pic: '🔍' }),
+    () => Q('MA2-AR-02', `${a} + ? = ${c}`, b, slips(b, c + a), `${c} − ${a} = ${b}.`, { pic: '🔍' }),
+    () => Q('MA2-AR-02', `${c} − ? = ${a}`, b, slips(b, c + a), `${a} + ${b} = ${c}, so ${b} was taken away.`, { pic: '🔍' }),
+    () => Q('MA2-AR-02', `? − ${b} = ${a}`, c, slips(c, a > b ? a - b : null), `Add it back: ${a} + ${b} = ${c}.`, { pic: '🔍' }),
+    () => { const d = rand(20, 90), x = rand(d + 10, 300), y = rand(10, 200); return Q('MA2-AR-02', `${x} + ${y} = ? + ${d}. What number balances it?`, x + y - d, slips(x + y - d, x + y + d, x + y), `${x} + ${y} = ${x + y}, and ${x + y} − ${d} = ${x + y - d}.`, { pic: '⚖️' }); },
+    () => Q('MA2-AR-02', `${who} had some ${stuff}, then got ${b} more. Now ${who} has ${c}. How many at the start?`, a, slips(a, c + b), `? + ${b} = ${c}, so ${c} − ${b} = ${a}.`, { pic: '🎁' }),
+  ])();
+}
+/* Numbers that can be made from two different pairs in the times tables, e.g. 24 = 4 × 6 = 3 × 8. */
+const PAIRS = [12, 16, 18, 20, 24, 30, 36, 40].map(p => [p, Array.from({ length: 9 }, (_, i) => i + 2).filter(x => p % x === 0 && p / x <= 10 && x <= p / x).map(x => [x, p / x])]);
+function missingTimes2() {
+  const a = rand(3, 10), b = rand(3, 10), p = a * b;
+  return pick([
+    () => Q('MA2-MR-02', `${a} × ? = ${p}`, b, slips(b, p - a, a === b ? null : a), `${p} ÷ ${a} = ${b}.`, { pic: '🔍' }),
+    () => Q('MA2-MR-02', `? × ${b} = ${p}`, a, slips(a, p - b, a === b ? null : b), `${p} ÷ ${b} = ${a}.`, { pic: '🔍' }),
+    () => Q('MA2-MR-02', `${p} ÷ ? = ${b}`, a, slips(a, p - b, a === b ? null : b), `${a} × ${b} = ${p}.`, { pic: '🔍' }),
+    () => Q('MA2-MR-02', `? ÷ ${a} = ${b}`, p, slips(p, a + b, p + a, p - a), `Multiply back: ${a} × ${b} = ${p}.`, { pic: '🔍' }),
+    () => {
+      const [n, pairs] = pick(PAIRS), [[w, x], [y, z]] = some(pairs, 2);
+      return Q('MA2-MR-02', `${w} × ${x} = ${y} × ?`, z, slips(z, w + x - y), `${w} × ${x} = ${n}, and ${y} × ${z} = ${n}.`, { pic: '⚖️' });
+    },
+    () => { const [e, thing] = pick([['🌴', 'dates'], ['🍪', 'biscuits'], ['🍓', 'strawberries'], ['🍬', 'lollies']]); return Q('MA2-MR-02', `Mum shared some ${thing} equally between ${a} children. Each child got ${b}. How many ${thing} were there?`, p, slips(p, a + b, p - a), `? ÷ ${a} = ${b}, so ${a} × ${b} = ${p}.`, { pic: e.repeat(3) }); },
+  ])();
+}
+
+function missing3() {
+  const a = rand(3, 9), x = rand(4, 12), c = rand(2, 19);
+  return pick([
+    () => Q('MA3-MR-02', `${a} × ? + ${c} = ${a * x + c}`, x, slips(x, a * x, (a * x + c) - a), `Take away ${c} first: ${a * x}. Then ${a * x} ÷ ${a} = ${x}.`, { pic: '🔍' }),
+    () => { const y = rand(3, 9), z = y + c; return Q('MA3-MR-02', `(? − ${c}) × ${a} = ${a * y}`, z, slips(z, y, a * y + c), `The brackets must equal ${a * y} ÷ ${a} = ${y}, so ? = ${y} + ${c} = ${z}.`, { pic: '🔍' }); },
+    () => { const r = rand(2, 9), c2 = rand(1, 9), n = (r + c2) * a; return Q('MA3-MR-02', `? ÷ ${a} − ${c2} = ${r}`, n, slips(n, r > c2 ? (r - c2) * a : null, r * a + c2, n + a), `Add ${c2} back: ${r + c2}. Then ${r + c2} × ${a} = ${n}.`, { pic: '🔍' }); },
+    () => { const b = rand(4, 12), y = rand(2, a * b - 2); return Q('MA3-MR-02', `${a} × ${b} − ? = ${a * b - y}`, y, slips(y, a * b + (a * b - y)), `${a} × ${b} = ${a * b}, and ${a * b} − ${y} = ${a * b - y}.`, { pic: '🔍' }); },
+    () => {
+      const p = rand(2, 9), q = rand(2, 9), r = rand(2, 6);
+      return Q('MA3-MR-02', 'Which number sentence is true?', `${p} + ${q} × ${r} = ${p + q * r}`,
+        [`${p} + ${q} × ${r} = ${(p + q) * r}`, `(${p} + ${q}) × ${r} = ${p + q * r}`, `${p} × ${q} + ${r} = ${p * (q + r)}`],
+        `Multiply before you add: ${q} × ${r} = ${q * r}, then + ${p} = ${p + q * r}.`, { pic: '✅' });
+    },
+    () => { const n = rand(5, 9), each = rand(8, 15), loose = rand(2, 9), who = pick(NAMES); return Q('MA3-MR-02', `${who} has ${n} full boxes of pencils and ${loose} loose pencils: ${n * each + loose} pencils in all. How many pencils are in each box?`, each, slips(each, n * each), `${n * each + loose} − ${loose} = ${n * each}, and ${n * each} ÷ ${n} = ${each}.`, { pic: '✏️📦' }); },
+  ])();
+}
+
+function missingAdd2Up() {
+  const a = rand(1200, 8900), b = rand(350, 4800), c = a + b, who = pick(NAMES);
+  return pick([
+    () => Q('MA3-AR-01', `? + ${num(b)} = ${num(c)}`, num(a), slips(a, c + b, a + 100, a - 100).map(num), `${num(c)} − ${num(b)} = ${num(a)}.`, { pic: '🔍' }),
+    () => Q('MA3-AR-01', `${num(c)} − ? = ${num(a)}`, num(b), slips(b, c + a, b + 100, b - 100).map(num), `${num(a)} + ${num(b)} = ${num(c)}.`, { pic: '🔍' }),
+    () => Q('MA3-AR-01', `${who} is saving for a bike that costs $${num(c)}. ${who} has saved $${num(a)}. How much more is needed?`, `$${num(b)}`, slips(b, c + a, b + 100, b - 100).map(x => `$${num(x)}`), `$${num(c)} − $${num(a)} = $${num(b)}.`, { pic: '🚲' }),
+  ])();
+}
+function missingTimes2Up() {
+  const a = rand(11, 25), b = rand(4, 12), p = a * b;
+  return pick([
+    () => Q('MA3-MR-01', `${a} × ? = ${p}`, b, slips(b, p - a), `${p} ÷ ${a} = ${b}.`, { pic: '🔍' }),
+    () => Q('MA3-MR-01', `${p} ÷ ? = ${a}`, b, slips(b, p - a), `${a} × ${b} = ${p}.`, { pic: '🔍' }),
+    () => Q('MA3-MR-01', `? ÷ ${b} = ${a}`, p, slips(p, a + b, p + b, p - b), `${a} × ${b} = ${p}.`, { pic: '🔍' }),
+    () => { const t = b * 10; return Q('MA3-MR-01', `A bus seats ${a} people. How many buses for ${a * t} people?`, t, slips(t, b, a * t - a), `${a * t} ÷ ${a} = ${t}.`, { pic: '🚌' }); },
+  ])();
+}
+
+/* =========================================================
    The makers each game uses at each stage
    ========================================================= */
 export const TOPICS = {
   measure: {
-    E: [compareLengths, compareMass, compareCapacity],
+    E: [compareLengths, compareMass, compareCapacity, halfLengthE, timeE],
     1: [readRuler, lengthUnit, balanceBlocks, cupsCapacity],
     2: [convertLength2, mass2, capacity2, rightAngle],
     3: [length3, mass3, volume3, angles3],
@@ -764,6 +990,12 @@ export const TOPICS = {
     2: [compare2, join2, area2, nets2],
     3: [triangles3, rectArea3, triArea3, prisms3],
   },
+  numbers: {
+    E: [numbersE, splitE, patternE, shareE],
+    1: [missing1, groups1, split1, missing1],
+    2: [missingAdd2, missingTimes2],
+    3: [missing3, missingTimes2Up, missingAdd2Up],
+  },
   fractions: {
     1: [bars1],
     2: [onLine2],
@@ -778,6 +1010,8 @@ export const TOPIC_CODES = [
   'MA2-GM-02', 'MA2-GM-03', 'MA2-NSM-01', 'MA2-PF-01', 'MA3-2DS-01', 'MA3-2DS-02', 'MA3-2DS-03', 'MA3-3DS-01', 'MA3-3DS-02', 'MA3-CHAN-01',
   'MA3-DATA-01', 'MA3-DATA-02', 'MA3-GM-01', 'MA3-GM-02', 'MA3-GM-03', 'MA3-NSM-01', 'MA3-RN-03', 'MA3-RQF-01', 'MAE-2DS-01', 'MAE-2DS-02',
   'MAE-3DS-01', 'MAE-3DS-02', 'MAE-DATA-01', 'MAE-GM-01', 'MAE-GM-02', 'MAE-NSM-01',
+  'MAE-RWN-02', 'MAE-CSQ-02', 'MAE-FG-01', 'MAE-FG-02', 'MAE-GM-03', 'MAE-NSM-02', 'MA1-CSQ-01', 'MA1-FG-01', 'MA1-RWN-02',
+  'MA2-AR-02', 'MA2-MR-02', 'MA3-MR-02', 'MA3-AR-01', 'MA3-MR-01',
 ];
 
 /** n different questions for a game at a stage, taking turns through its makers. */
