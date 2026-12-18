@@ -342,8 +342,9 @@ function showSubject(childId, subjectId) {
 }
 
 function starsFor(child, gameId) {
-  const best = child.played[gameId]?.best || 0;
-  return best ? '⭐'.repeat(best) : 'New!';
+  const rec = child.played[gameId];
+  if (!rec) return 'New!';
+  return rec.best ? '⭐'.repeat(rec.best) : '☆';
 }
 
 /* The level chip in the top bar: a mini progress bar. Tap for My levels. */
@@ -504,6 +505,8 @@ function playGame(childId, gameId) {
   const game = GAMES.find(g => g.id === gameId);
   const subject = subjectOf(gameId);
   child.recent = [gameId, ...(child.recent || []).filter(id => id !== gameId)].slice(0, 2);
+  // Opening a game is enough to take its "new" label off, even if it is never finished.
+  child.played[gameId] ??= { best: 0, times: 0, total: 0 };
   saveState(state);
   setBg(subject.bg || subject.id);
   usePraise(subject.id === 'islam');
