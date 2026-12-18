@@ -6,9 +6,15 @@
 import { PASSAGES, READING, WORDS, WRITING } from './english-bank.js';
 import { LIFE, PLANET, TESTING, DESIGN } from './science-bank.js';
 import { TIME, ANCIENT, PEOPLES, OZ, CIVICS } from './hsie-bank.js';
+import * as E2 from './english-bank-more.js';
+import * as S2 from './science-bank-more.js';
+import * as H2 from './hsie-bank-more.js';
 
-export const BANKS = { reading: READING, wordbuilder: WORDS, writers: WRITING,
-  life: LIFE, planet: PLANET, fairtest: TESTING, codebot: DESIGN,
-  timetravel: TIME, ancient: ANCIENT, peoples: PEOPLES, ozexplorer: OZ, civics: CIVICS };
-export const ALL_PASSAGES = { ...PASSAGES };
+// Each stage's list is the first bank's rows followed by the "more" file's rows.
+const join = (a, b = {}) => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(k => [k, [...(a[k] || []), ...(b[k] || [])]]));
+
+export const BANKS = { reading: join(READING, E2.READING), wordbuilder: join(WORDS, E2.WORDS), writers: join(WRITING, E2.WRITING),
+  life: join(LIFE, S2.LIFE), planet: join(PLANET, S2.PLANET), fairtest: join(TESTING, S2.TESTING), codebot: join(DESIGN, S2.DESIGN),
+  timetravel: join(TIME, H2.TIME), ancient: join(ANCIENT, H2.ANCIENT), peoples: join(PEOPLES, H2.PEOPLES), ozexplorer: join(OZ, H2.OZ), civics: join(CIVICS, H2.CIVICS) };
+export const ALL_PASSAGES = { ...PASSAGES, ...E2.PASSAGES };
 export const BANK_CODES = [...new Set(Object.values(BANKS).flatMap(b => Object.values(b).flat().map(r => r[0])))];
