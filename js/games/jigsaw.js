@@ -22,19 +22,25 @@ export const SETS = [
     ['p09', 'Little red car'], ['p10', 'Puppy and kitten'], ['p11', 'Owl at night'], ['p12', 'Cat’s bedroom'],
     ['p13', 'Kittens baking'], ['p14', 'Whale and baby'], ['p15', 'Octopus and fish'], ['p16', 'Bubble bath kitten'],
     ['p17', 'Penguin family'], ['p18', 'Teddy picnic'], ['p19', 'Rainbow treehouse'], ['p20', 'Ladybird garden'],
-    ['p21', 'Baby dinosaur'], ['p22', 'Giraffe and zebra']] },
+    ['p21', 'Baby dinosaur'], ['p22', 'Giraffe and zebra'], ['p23', 'Busy digger'], ['p24', 'Fire engine'],
+    ['p25', 'Rocket to the moon'], ['p26', 'Little blue train'], ['p27', 'Puppy football'], ['p28', 'Tractor farm']] },
   { id: 'sparkle', name: 'Sparkle', emoji: '✨', pics: [
     ['s01', 'Kitten dollhouse'], ['s02', 'Rainbow painter'], ['s03', 'Cat café'], ['s04', 'Castle in the clouds'],
     ['s05', 'Underwater palace'], ['s06', 'Blossom bike ride'], ['s07', 'Cake shop'], ['s08', 'Unicorn meadow'],
-    ['s09', 'Bunny tea party'], ['s10', 'Reading fort']] },
+    ['s09', 'Bunny tea party'], ['s10', 'Reading fort'], ['s11', 'Star stage'], ['s12', 'Magic in the sky'],
+    ['s13', 'Dance practice'], ['s14', 'Blossom walk']] },
   { id: 'speed', name: 'Sport & speed', emoji: '🏎️', pics: [
     ['r01', 'Race car'], ['r02', 'Pit stop'], ['r03', 'Supercar on the coast'], ['r04', 'Supercar garage'],
     ['r05', 'Goal save'], ['r06', 'Backyard soccer'], ['r07', 'Trophy win'], ['r08', 'Night race'],
-    ['r09', 'Rally car'], ['r10', 'Monster truck']] },
+    ['r09', 'Rally car'], ['r10', 'Monster truck'], ['r11', 'The red stadium'], ['r12', 'Winning goal'],
+    ['r13', 'Champions'], ['r14', 'Dinosaur valley'], ['r15', 'Rocket launch'], ['r16', 'Dirt bike jump'],
+    ['r17', 'Robot workshop'], ['r18', 'Whale shark dive']] },
   { id: 'style', name: 'Style & world', emoji: '🌍', pics: [
     ['c01', 'Best friends'], ['c02', 'Book lover’s library'], ['c03', 'Story comes alive'], ['c04', 'Design studio'],
     ['c05', 'Spelling champion'], ['c06', 'Istanbul sunset'], ['c07', 'Balloon valley'], ['c08', 'Moroccan courtyard'],
-    ['c09', 'Northern lights'], ['c10', 'Dream bedroom']] },
+    ['c09', 'Northern lights'], ['c10', 'Dream bedroom'], ['c11', 'Concert night'], ['c12', 'City rooftop'],
+    ['c13', 'Dance crew'], ['c14', 'Train across the sea'], ['c15', 'Alpine village'], ['c16', 'Uluru sunset'],
+    ['c17', 'Great Barrier Reef'], ['c18', 'Lavender fields'], ['c19', 'Rainforest waterfall'], ['c20', 'Autumn lake']] },
 ].map(set => ({ ...set, pics: set.pics.map(([id, name]) => ({ id, name })) }));
 export const PUZZLES = SETS.flatMap(set => set.pics);
 const src = p => `img/puzzles/${p.id}.jpg`;
