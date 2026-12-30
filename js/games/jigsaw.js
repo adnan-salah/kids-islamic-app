@@ -2,7 +2,7 @@
    Game: Jigsaw Fun
    Teaches: shapes, patience and problem solving.
    Pick a picture, then drag the pieces onto the board.
-   A faint copy of the picture shows where each piece goes.
+   No faint guide picture on the board: every child found that too easy.
    Bands:
      little   - 9 pieces (3 x 3).
      explorer - 25 pieces (5 x 5).
@@ -99,12 +99,9 @@ export default {
         backgroundPosition: `${(i % N) * 100 / (N - 1)}% ${Math.floor(i / N) * 100 / (N - 1)}%`,
       });
 
-      // The board: faint picture behind, one empty cell per piece.
+      // The board: one empty cell per piece.
       const cells = Array.from({ length: N * N }, (_, i) => el('div', { class: 'jig-cell', 'data-i': i }));
-      const ghostPic = el('div', { class: 'jig-ghost' });
-      ghostPic.style.backgroundImage = url;
-      // Only the 3-year-old gets the faint finished picture as a guide. The older children asked for none.
-      const board = el('div', { class: 'jig-board', style: `grid-template-columns:repeat(${N},1fr)` }, band === 'little' ? ghostPic : null, cells);
+      const board = el('div', { class: 'jig-board', style: `grid-template-columns:repeat(${N},1fr)` }, cells);
 
       // The tray: the same pieces, mixed up.
       const pieces = shuffle(cells.map((_, i) => i)).map(i => {

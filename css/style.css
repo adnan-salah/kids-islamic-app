@@ -482,7 +482,6 @@ button {
 .puzzle-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .jig-area { display: flex; gap: 1.5rem; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
 .jig-board { position: relative; display: grid; width: min(62vh, 52vw); aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 6px 0 #0002; }
-.jig-ghost { position: absolute; inset: 0; background-size: cover; opacity: .25; filter: grayscale(.3); pointer-events: none; }
 .jig-cell { position: relative; outline: 2px dashed #94a3b866; outline-offset: -1px; }
 .jig-fill { position: absolute; inset: 0; animation: jigpop .25s; }
 .jig-board.complete .jig-cell { outline: 0; }
